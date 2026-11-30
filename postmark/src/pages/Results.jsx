@@ -290,6 +290,7 @@ export default function Results({ criteria }) {
                   count={amenity?.count}
                   icon={amenity?.icon}
                   nearest={amenity?.nearest}
+                  failed={overpassApiFailed}
                 />
               ))}
             </div>
@@ -317,6 +318,7 @@ export default function Results({ criteria }) {
                     rowName={amenity?.name}
                     count={amenity?.count}
                     nearest={amenity?.nearest}
+                    failed={overpassApiFailed}
                   />
                 ))}
             </div>
@@ -410,16 +412,17 @@ export default function Results({ criteria }) {
               {
                 label: "Tram access",
                 value: overpassApiFailed
-                  ? "—"
+                  ? "Couldn't load tram stops"
                   : overpassData?.tramData.length > 0
                     ? "Yes"
                     : "No",
               },
               {
                 label: "Closest Train Station",
-                value:
-                  overpassApiFailed || overpassData?.trainData.length === 0
-                    ? "—"
+                value: overpassApiFailed
+                  ? "Couldn't load train stations"
+                  : overpassData?.trainData.length === 0
+                    ? "No train stations found within 3km"
                     : `${closestTrainStation.name} · ${convertKmToMetres(closestTrainStation.distance, true)}`,
               },
             ]}
