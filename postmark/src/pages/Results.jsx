@@ -290,6 +290,7 @@ export default function Results({ criteria }) {
                   count={amenity?.count}
                   icon={amenity?.icon}
                   nearest={amenity?.nearest}
+                  failed={overpassApiFailed}
                 />
               ))}
             </div>
@@ -317,6 +318,7 @@ export default function Results({ criteria }) {
                     rowName={amenity?.name}
                     count={amenity?.count}
                     nearest={amenity?.nearest}
+                    failed={overpassApiFailed}
                   />
                 ))}
             </div>
