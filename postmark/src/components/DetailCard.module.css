@@ -97,6 +97,20 @@
   color: #ef4444;
 }
 
+.scorePillNone {
+  background: rgba(136, 136, 146, 0.15);
+  color: var(--text-secondary);
+}
+
+.scoreDotNone {
+  background: var(--text-secondary);
+}
+
+.unavailableMessage {
+  color: var(--text-secondary);
+  margin-top: 16px;
+}
+
 .scoreDot {
   width: 5px;
   height: 5px;

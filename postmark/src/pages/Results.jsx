@@ -27,6 +27,11 @@ import {
 } from "../utils/formatting";
 import { processCrimeData } from "../utils/crime";
 import { maxDeprivationRank } from "../constants/maxDeprivationRank";
+import {
+  landRegistryUncoveredCountries,
+  deprivationCoveredCountry,
+  unavailableMessages,
+} from "../constants/dataCoverage";
 import { getPostcodeData } from "../api/postcodeAPI";
 import { getCrimeData } from "../api/crimeAPI";
 import { getLandRegistryData } from "../api/landRegistry";
@@ -81,6 +86,8 @@ export default function Results({ criteria }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [overpassData, setOverpassData] = useState(null);
   const [overpassApiFailed, setOverpassApiFailed] = useState(false);
+  const [crimeFailed, setCrimeFailed] = useState(false);
+  const [landRegistryFailed, setLandRegistryFailed] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -100,15 +107,21 @@ export default function Results({ criteria }) {
         setPostcodeIOLocality(postcodeData?.result?.admin_ward.toUpperCase());
         setPostcodeIOCounty(postcodeData?.result?.pfa.toUpperCase());
         const nearestCity = findNearestCity(latitude, longitude);
+        const country = postcodeData?.result?.country;
+        const landRegistryCovered =
+          !landRegistryUncoveredCountries.includes(country);
 
-        const [crimeDataJson, landRegistryData] = await Promise.all([
+        // Each source settles independently so one failure only affects its own card.
+        const [crimeResult, landRegistryResult] = await Promise.allSettled([
           getCrimeData(latitude, longitude),
-          getLandRegistryData(
-            formatPostcode(postcode),
-            postcodeData?.result?.admin_ward.toUpperCase(),
-            postcodeData?.result?.admin_district.toUpperCase(),
-            years,
-          ),
+          landRegistryCovered
+            ? getLandRegistryData(
+                formatPostcode(postcode),
+                postcodeData?.result?.admin_ward.toUpperCase(),
+                postcodeData?.result?.admin_district.toUpperCase(),
+                years,
+              )
+            : Promise.resolve(null),
         ]);
 
         try {
@@ -120,13 +133,24 @@ export default function Results({ criteria }) {
           setOverpassApiFailed(true);
         }
 
-        setPriceData(landRegistryData.data);
-        setLandRegistryLocality(landRegistryData.locality);
-        setLandRegistryDistrict(landRegistryData.district);
-        setLandRegistryStreetName(landRegistryData.streetName);
-        setAreaUsed(landRegistryData.areaUsed);
+        if (landRegistryResult.status === "fulfilled") {
+          const landRegistryData = landRegistryResult.value;
+          setPriceData(landRegistryData?.data ?? []);
+          setLandRegistryLocality(landRegistryData?.locality);
+          setLandRegistryDistrict(landRegistryData?.district);
+          setLandRegistryStreetName(landRegistryData?.streetName);
+          setAreaUsed(landRegistryData?.areaUsed);
+        } else {
+          console.error("Land Registry error: ", landRegistryResult.reason);
+          setLandRegistryFailed(true);
+        }
 
-        setCrimeData(crimeDataJson);
+        if (crimeResult.status === "fulfilled") {
+          setCrimeData(crimeResult.value);
+        } else {
+          console.error("Crime API error: ", crimeResult.reason);
+          setCrimeFailed(true);
+        }
         setCommuteData({
           nearestCity: nearestCity.name,
           nearestCityDistance: nearestCity.distance,
@@ -144,24 +168,45 @@ export default function Results({ criteria }) {
 
   const closestTrainStation = findNearestAmenity(overpassData?.trainData);
 
-  const scores =
-    currentPrice && crimeData && commuteData && rank
-      ? calculateScores(
-          {
-            currentPrice,
-            priceChange: parseFloat(priceChange),
-            total: total,
-            nearestCityDistance: commuteData.nearestCityDistance,
-            deprivationRank: rank,
-          },
-          criteria,
-        )
+  const country = locationData?.result?.country;
+
+  const scores = calculateScores(
+    {
+      currentPrice,
+      priceChange: priceChange != null ? parseFloat(priceChange) : null,
+      total,
+      nearestCityDistance: commuteData?.nearestCityDistance,
+      deprivationRank: rank,
+    },
+    criteria,
+  );
+
+  const housePricesUnavailable = landRegistryUncoveredCountries.includes(
+    country,
+  )
+    ? unavailableMessages.housePrices.notCovered
+    : landRegistryFailed
+      ? unavailableMessages.housePrices.failed
+      : !currentPrice
+        ? unavailableMessages.housePrices.noData
+        : null;
+
+  const crimeUnavailable = crimeFailed
+    ? unavailableMessages.crime.failed
+    : total == null
+      ? unavailableMessages.crime.noData
       : null;
+
+  const deprivationUnavailable = rank
+    ? null
+    : country !== deprivationCoveredCountry
+      ? unavailableMessages.deprivation.notCovered
+      : unavailableMessages.deprivation.noData;
 
   const isLoading =
     !locationData ||
-    !crimeData ||
-    !priceData ||
+    (!crimeData && !crimeFailed) ||
+    (!priceData && !landRegistryFailed) ||
     !commuteData ||
     (!overpassData && !overpassApiFailed);
 
@@ -278,6 +323,13 @@ export default function Results({ criteria }) {
                 overallScore={scores?.overallScore}
               />
               <p className={styles.scoreName}>HOMESWORTH SCORE</p>
+              {scores.missingCategories.length > 0 && (
+                <p className={styles.scoreCoverage}>
+                  Based on {scores.scoredCount} of {scores.totalCount}{" "}
+                  categories · {scores.missingCategories.join(", ")}{" "}
+                  unavailable
+                </p>
+              )}
             </div>
           </div>
 
@@ -343,7 +395,8 @@ export default function Results({ criteria }) {
                 value: mostCommonType ?? "No data",
               },
             ]}
-            score={scores?.housePricesScore}
+            score={scores.housePricesScore}
+            unavailableMessage={housePricesUnavailable}
             isMobile={isMobile}
             animate={animate}
             isOpen={openCard === "housePrices"}
@@ -351,7 +404,7 @@ export default function Results({ criteria }) {
               setOpenCard(openCard === "housePrices" ? null : "housePrices")
             }
             summary={
-              vsUKAverage !== null
+              vsUKAverage != null
                 ? getPriceSummary(vsUKAverage, parseFloat(priceChange))
                 : ""
             }
@@ -392,7 +445,8 @@ export default function Results({ criteria }) {
                   : "No data",
               },
             ]}
-            score={scores?.crimeScore}
+            score={scores.crimeScore}
+            unavailableMessage={crimeUnavailable}
             isMobile={isMobile}
             animate={animate}
             isOpen={openCard === "crime"}
@@ -426,7 +480,7 @@ export default function Results({ criteria }) {
                     : `${closestTrainStation.name} · ${convertKmToMetres(closestTrainStation.distance, true)}`,
               },
             ]}
-            score={scores?.commuteScore}
+            score={scores.commuteScore}
             isMobile={isMobile}
             animate={animate}
             isOpen={openCard === "commute"}
@@ -456,7 +510,8 @@ export default function Results({ criteria }) {
                   : "-",
               },
             ]}
-            score={scores?.deprivationScore}
+            score={scores.deprivationScore}
+            unavailableMessage={deprivationUnavailable}
             isMobile={isMobile}
             animate={animate}
             isOpen={openCard === "deprivation"}

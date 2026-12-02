@@ -28,7 +28,28 @@ export default function DetailCard({
   toggleOpen,
   summary,
   addStatsBorder,
+  unavailableMessage,
 }) {
+  if (unavailableMessage) {
+    return (
+      <div className={styles.card}>
+        <div className={styles.cardHeader} onClick={() => toggleOpen()}>
+          <div>
+            <p className={styles.cardTitle}>{cardTitle}</p>
+            <p className={styles.cardSource}>{cardSource}</p>
+          </div>
+          <div className={`${styles.scorePill} ${styles.scorePillNone}`}>
+            <span className={`${styles.scoreDot} ${styles.scoreDotNone}`}></span>
+            <span>N/A</span>
+          </div>
+        </div>
+        {(!isMobile || isOpen) && (
+          <p className={styles.unavailableMessage}>{unavailableMessage}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className={styles.card}>
       <div className={styles.cardHeader} onClick={() => toggleOpen()}>
