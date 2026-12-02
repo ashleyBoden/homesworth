@@ -53,6 +53,15 @@
   text-align: center;
 }
 
+.scoreCoverage {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  margin-top: 4px;
+  max-width: 220px;
+  align-self: center;
+  text-align: center;
+}
+
 .headerRight {
   align-items: center;
   position: relative;
