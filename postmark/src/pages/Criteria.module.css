@@ -1,3 +1,9 @@
+/* The glow sits at the top of the window, behind the nav, so it goes on the
+   body, and only while the Criteria page is mounted (same as Home). */
+:global(body):has(.page) {
+  background: var(--page-glow), var(--page);
+}
+
 .main {
   max-width: var(--page-max-width);
   margin: 0 auto;

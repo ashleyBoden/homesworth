@@ -20,6 +20,7 @@
   --score-gradient: linear-gradient(150deg, #E11D74 0%, #BE185D 40%, #7E22CE 100%);
   --logo-gradient: linear-gradient(135deg, #FB923C, #EC4899 50%, #7C3AED);
   --slider-gradient: linear-gradient(90deg, #F3E8FF, #C084FC 45%, #9333EA);
+  --page-glow: radial-gradient(700px 360px at 50% 0%, rgba(236, 72, 153, 0.12), transparent 70%);
 
   /* Shape */
   --radius-card-lg: 20px;

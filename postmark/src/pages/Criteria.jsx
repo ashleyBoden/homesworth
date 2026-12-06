@@ -32,7 +32,7 @@ export default function Criteria({ criteria, setCriteria }) {
   };
 
   return (
-    <main className={styles.main}>
+    <main className={`${styles.main} ${styles.page}`}>
       <Link className={styles.back} to="/">
         <span aria-hidden="true">←</span> Back
       </Link>
