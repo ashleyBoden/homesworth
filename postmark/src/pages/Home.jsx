@@ -1,7 +1,8 @@
 import SearchCtas from "../components/SearchCtas";
+import { DEFAULT_CRITERIA } from "../constants/criteria";
 import styles from "./Home.module.css";
 
-export default function Home() {
+export default function Home({ setCriteria }) {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
@@ -11,7 +12,9 @@ export default function Home() {
           Score any postcode on the things that matter to you: house prices,
           getting around, amenities and crime.
         </p>
-        <SearchCtas />
+        <SearchCtas
+          onSearchWithDefaults={() => setCriteria(DEFAULT_CRITERIA)}
+        />
       </main>
     </div>
   );

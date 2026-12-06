@@ -26,17 +26,14 @@ import {
   formatPostcode,
 } from "../utils/formatting";
 import { processCrimeData } from "../utils/crime";
-import { maxDeprivationRank } from "../constants/maxDeprivationRank";
 import {
   landRegistryUncoveredCountries,
-  deprivationCoveredCountry,
   unavailableMessages,
 } from "../constants/dataCoverage";
 import { getPostcodeData } from "../api/postcodeAPI";
 import { getCrimeData } from "../api/crimeAPI";
 import { getLandRegistryData } from "../api/landRegistry";
 import DetailCard from "../components/DetailCard";
-import { deprivationDescription } from "../constants/deprivationDescription";
 import TrendData from "../components/TrendData";
 import AmenityCard from "../components/AmenityCard";
 import AmenityRow from "../components/AmenityRow";
@@ -81,7 +78,6 @@ export default function Results({ criteria }) {
   const [commuteData, setCommuteData] = useState(null);
   const [showPriceTrend, setShowPriceTrend] = useState(false);
   const [animate, setAnimate] = useState(false);
-  const [showMoreInfo, setShowMoreInfo] = useState(false);
   const [openCard, setOpenCard] = useState(null);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [overpassData, setOverpassData] = useState(null);
@@ -164,8 +160,6 @@ export default function Results({ criteria }) {
     fetchAll();
   }, [postcode]);
 
-  const rank = locationData?.result.index_of_multiple_deprivation;
-
   const closestTrainStation = findNearestAmenity(overpassData?.trainData);
 
   const country = locationData?.result?.country;
@@ -176,7 +170,7 @@ export default function Results({ criteria }) {
       priceChange: priceChange != null ? parseFloat(priceChange) : null,
       total,
       nearestCityDistance: commuteData?.nearestCityDistance,
-      deprivationRank: rank,
+      overpass: overpassApiFailed ? null : overpassData,
     },
     criteria,
   );
@@ -196,12 +190,6 @@ export default function Results({ criteria }) {
     : total == null
       ? unavailableMessages.crime.noData
       : null;
-
-  const deprivationUnavailable = rank
-    ? null
-    : country !== deprivationCoveredCountry
-      ? unavailableMessages.deprivation.notCovered
-      : unavailableMessages.deprivation.noData;
 
   const isLoading =
     !locationData ||
@@ -489,57 +477,6 @@ export default function Results({ criteria }) {
             }
           />
 
-          <DetailCard
-            cardTitle="Deprivation index"
-            cardSource="ONS · IMD 2019"
-            stats={[
-              {
-                label: "IMD decile",
-                value: rank ? Math.ceil((rank / maxDeprivationRank) * 10) : "-",
-              },
-              {
-                label: "National rank",
-                value: rank
-                  ? `${rank} out of ${maxDeprivationRank.toLocaleString()}`
-                  : "-",
-              },
-              {
-                label: "Parliamentary constituency",
-                value: locationData
-                  ? locationData.result.parliamentary_constituency_2024
-                  : "-",
-              },
-            ]}
-            score={scores.deprivationScore}
-            unavailableMessage={deprivationUnavailable}
-            isMobile={isMobile}
-            animate={animate}
-            isOpen={openCard === "deprivation"}
-            toggleOpen={() =>
-              setOpenCard(openCard === "deprivation" ? null : "deprivation")
-            }
-          >
-            <button
-              className={styles.moreInfoButton}
-              onClick={() => setShowMoreInfo(!showMoreInfo)}
-            >
-              What is the Deprivation Index?
-            </button>
-
-            {showMoreInfo && (
-              <div className={styles.moreInfoOverlay}>
-                <div className={styles.moreInfoContent}>
-                  <p>{deprivationDescription}</p>
-                  <button
-                    className={styles.closeButton}
-                    onClick={() => setShowMoreInfo(false)}
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            )}
-          </DetailCard>
         </>
       )}
     </main>

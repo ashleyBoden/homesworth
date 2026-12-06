@@ -1,121 +1,88 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import styles from './Criteria.module.css'
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import CategoryCard from "../components/CategoryCard";
+import WeightSummary from "../components/WeightSummary";
+import SearchBar from "../components/SearchBar";
+import { CATEGORIES, DEFAULT_CRITERIA } from "../constants/criteria";
+import styles from "./Criteria.module.css";
 
-function getWeightLabel(value) {
-  if (value === 0) return 'Off'
-  if (value <= 2) return 'Low'
-  if (value === 3) return 'Medium'
-  if (value === 4) return 'High'
-  return 'Top'
-}
+export default function Criteria({ criteria, setCriteria }) {
+  const [openTypes, setOpenTypes] = useState({});
+  const [searching, setSearching] = useState(false);
+  const { weights, types } = criteria;
 
-export default function Criteria({ criteria, setCriteria }) {  
+  const setWeight = (id, value) =>
+    setCriteria({ ...criteria, weights: { ...weights, [id]: value } });
 
-  const navigate = useNavigate()
-  const handleSearch = () => {
-    navigate('/')
-  }
+  const toggleType = (categoryId, typeId) =>
+    setCriteria({
+      ...criteria,
+      types: {
+        ...types,
+        [categoryId]: {
+          ...types[categoryId],
+          [typeId]: !types[categoryId]?.[typeId],
+        },
+      },
+    });
+
+  const reset = () => {
+    setCriteria(DEFAULT_CRITERIA);
+    setOpenTypes({});
+  };
 
   return (
     <main className={styles.main}>
-
       <Link className={styles.back} to="/">
-        Back
+        <span aria-hidden="true">←</span> Back
       </Link>
-
       <h1 className={styles.heading}>Set your criteria</h1>
-      <p className={styles.subheading}>Drag to tell us how much each factor matters. Higher weights pull the overall score toward that criterion.</p>
+      <p className={styles.description}>
+        Tell us how much each thing matters. Higher weights pull the overall
+        score towards that category.
+      </p>
 
-      <div className={styles.row}>
-        <div className={styles.rowInfo}>
-          <p className={styles.rowHeader}>House prices</p>
-          <p className={styles.rowDescription}>Median sold price & 12-month trend</p>
+      <div className={styles.layout}>
+        <div className={styles.cards}>
+          {CATEGORIES.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              weight={weights[category.id] ?? 0}
+              onWeightChange={(value) => setWeight(category.id, value)}
+              types={types[category.id]}
+              onTypeToggle={(typeId) => toggleType(category.id, typeId)}
+              typesOpen={!!openTypes[category.id]}
+              onToggleTypesOpen={() =>
+                setOpenTypes({
+                  ...openTypes,
+                  [category.id]: !openTypes[category.id],
+                })
+              }
+            />
+          ))}
         </div>
-        <div className={styles.sliderWrapper}>
-          <input 
-            type="range"
-            min="0"
-            max="5"
-            value={criteria.housePrices}
-            onChange={e => setCriteria({ ...criteria, housePrices: Number(e.target.value) })}
-        />
-        </div>
-        
-        <div className={styles.rowValue}>
-          <span>{criteria.housePrices}</span>
-          <p>{getWeightLabel(criteria.housePrices)}</p>
-        </div>
-      </div>
-      
-      <div className={styles.row}>
-        <div className={styles.rowInfo}>
-          <p className={styles.rowHeader}>Crime rate</p>
-          <p className={styles.rowDescription}>Recorded incidents per 1,000 residents</p>
-        </div>
-        <div className={styles.sliderWrapper}>
-          <input
-            type="range"
-            min="0"
-            max="5"
-            value={criteria.crimeRate}
-            onChange={e => setCriteria({ ...criteria, crimeRate: Number(e.target.value) })}
-        />
-        </div>
-       
-        <div className={styles.rowValue}>
-          <span>{criteria.crimeRate}</span>
-          <p>{getWeightLabel(criteria.crimeRate)}</p>
-        </div>
-      </div>
-      
-      <div className={styles.row}>
-        <div className={styles.rowInfo}>
-          <p className={styles.rowHeader}>Commute time</p>
-          <p className={styles.rowDescription}>Door-to-centre journey, public transport</p>
-        </div>
-        <div className={styles.sliderWrapper}>
-          <input
-            type="range"
-            min="0"
-            max="5"
-            value={criteria.commuteTime}
-            onChange={e => setCriteria({ ...criteria, commuteTime: Number(e.target.value) })}
-          />
-        </div>
-        <div className={styles.rowValue}>
-          <span>{criteria.commuteTime}</span>
-          <p>{getWeightLabel(criteria.commuteTime)}</p>
-        </div>
-      </div>
-      
-      <div className={styles.row}>
-        <div className={styles.rowInfo}>
-          <p className={styles.rowHeader}>Deprivation</p>
-          <p className={styles.rowDescription}>Index of multiple deprivation decile</p>
-        </div>
-        <div className={styles.sliderWrapper}>
-          <input
-            type="range"
-            min="0"
-            max="5"
-            value={criteria.deprivation}
-            onChange={e => setCriteria({ ...criteria, deprivation: Number(e.target.value) })}
-          />
-        </div>
-        <div className={styles.rowValue}>
-          <span>{criteria.deprivation}</span>
-          <p>{getWeightLabel(criteria.deprivation)}</p>
-        </div>
-      </div>
-      
 
-      <button 
-        className={styles.button} 
-        onClick={() => navigate('/')}
-        >
-          Search with these weights
-      </button>
+        <aside className={styles.aside}>
+          <WeightSummary weights={weights} />
+          {searching ? (
+            <div className={styles.search}>
+              <SearchBar autoFocus />
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={() => setSearching(true)}
+            >
+              Search with these weights
+            </button>
+          )}
+          <button type="button" className={styles.reset} onClick={reset}>
+            Reset to defaults
+          </button>
+        </aside>
+      </div>
     </main>
-  )
+  );
 }

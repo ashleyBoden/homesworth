@@ -5,6 +5,7 @@ import Criteria from "./pages/Criteria";
 import Nav from "./components/Nav";
 import HowItWorks from "./pages/HowItWorks";
 import { useState } from "react";
+import { DEFAULT_CRITERIA } from "./constants/criteria";
 
 function Layout() {
   return (
@@ -18,18 +19,13 @@ function Layout() {
 
 
 export default function App() {
-  const [criteria, setCriteria] = useState({
-    housePrices: 4,
-    crimeRate: 3,
-    commuteTime: 5,
-    deprivation: 2
-  })
+  const [criteria, setCriteria] = useState(DEFAULT_CRITERIA)
 
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route path="/" element={<Home criteria={criteria} setCriteria={setCriteria}/>} />
+          <Route path="/" element={<Home setCriteria={setCriteria} />} />
           <Route path="/howitworks" element={<HowItWorks />} />
           <Route path="/results" element={<Results criteria={criteria} />} />
           <Route path="/criteria" element={<Criteria criteria={criteria} setCriteria={setCriteria}/>} />

@@ -1,4 +1,5 @@
 import { straightLineDistance } from "../utils/distance";
+import { schoolTypes } from "../utils/schoolTypes";
 import overpassSample from "../mockData/sampleOverpass.json";
 import { overpassQuery } from "./queries/overpassQuery";
 import { OVERPASS_SERVERS } from "../constants/overpassServers";
@@ -98,10 +99,10 @@ export async function OverpassAPI(latitude, longitude) {
     }));
 
   const schoolData = overpassJson.elements
-    .filter((el) => el.tags.amenity === "school")
+    .filter((el) => ["school", "kindergarten"].includes(el.tags.amenity))
     .map((el) => ({
       name: el.tags.name ?? el.tags["addr:housename"],
-      type: el.tags.school ?? "",
+      types: schoolTypes(el.tags),
       lat: el.lat ?? el.center.lat,
       lon: el.lon ?? el.center.lon,
       distance: straightLineDistance(
