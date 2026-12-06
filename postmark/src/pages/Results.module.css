@@ -40,6 +40,7 @@
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
+  will-change: transform;
 }
 
 .grid > section:nth-child(2) { animation-delay: 0.06s; }
@@ -51,6 +52,11 @@
 
 .grid > section:not(.score):hover {
   transform: translateY(-3px);
+}
+
+/* The House prices card (.hero) keeps its own glow colour on hover; see
+   HousePricesCard.module.css. */
+.grid > section:not(.score):not(.hero):hover {
   box-shadow:
     0 0 0 1px var(--border),
     0 14px 30px -14px rgba(147, 51, 234, 0.3);

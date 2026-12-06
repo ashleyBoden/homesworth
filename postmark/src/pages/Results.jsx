@@ -213,7 +213,7 @@ export default function Results({ criteria, setCriteria }) {
 
           <div className={styles.grid}>
             <HousePricesCard
-              className={styles.span8}
+              className={`${styles.span8} ${styles.hero}`}
               stats={housePriceStats}
               source={`HM Land Registry · ${areaToUseOnHousePriceCard(areaUsed, landRegistryLocality, landRegistryDistrict, postcodeIODistrict)}`}
               unavailableMessage={housePricesUnavailable}

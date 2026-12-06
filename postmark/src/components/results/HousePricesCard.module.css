@@ -12,6 +12,14 @@
     0 0 0 1px rgba(124, 58, 237, 0.12);
 }
 
+/* Same layers and colours as at rest, just deeper, so the lift on hover
+   blends smoothly. */
+.card:hover {
+  box-shadow:
+    0 18px 46px -12px rgba(236, 72, 153, 0.42),
+    0 0 0 1px rgba(124, 58, 237, 0.12);
+}
+
 .title {
   font-size: 24px;
   font-weight: 600;
