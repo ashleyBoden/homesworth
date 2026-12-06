@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { ENGLAND_WALES_MONTHLY_CRIME_AVERAGE } from "../../constants/crimeAverage";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { formatCategory, formatMonthShort } from "../../utils/formatting";
 import card from "./ResultCard.module.css";
 import styles from "./CrimeCard.module.css";
@@ -40,6 +41,7 @@ export default function CrimeCard({
 }) {
   const first = trend[0]?.month;
   const last = trend.at(-1)?.month;
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <section
@@ -116,7 +118,11 @@ export default function CrimeCard({
                       stroke="#7C3AED"
                       strokeWidth={3}
                       dot={false}
-                      isAnimationActive={false}
+                      // Draws left to right once the card has faded in.
+                      isAnimationActive={!reducedMotion}
+                      animationBegin={450}
+                      animationDuration={1300}
+                      animationEasing="ease-in-out"
                     />
                   </LineChart>
                 </ResponsiveContainer>

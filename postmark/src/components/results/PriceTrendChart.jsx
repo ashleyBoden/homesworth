@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { formatPrice, formatPriceShort } from "../../utils/prices";
 import card from "./ResultCard.module.css";
 import styles from "./HousePricesCard.module.css";
@@ -24,6 +25,7 @@ const TICK = { fill: "#6E5763", fontSize: 11, fontFamily: "Inter" };
 export default function PriceTrendChart({ data, types, fiveYearChange }) {
   const first = data[0]?.year;
   const last = data.at(-1)?.year;
+  const reducedMotion = usePrefersReducedMotion();
 
   return (
     <div className={styles.chart}>
@@ -65,7 +67,11 @@ export default function PriceTrendChart({ data, types, fiveYearChange }) {
                 strokeWidth={3}
                 dot={false}
                 connectNulls
-                isAnimationActive={false}
+                // Lines draw left to right once the card has faded in.
+                isAnimationActive={!reducedMotion}
+                animationBegin={450}
+                animationDuration={1300}
+                animationEasing="ease-in-out"
               />
             ))}
           </LineChart>
