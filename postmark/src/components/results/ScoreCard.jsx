@@ -1,6 +1,8 @@
-import { useId } from "react";
-import { Link } from "react-router-dom";
+import { useId, useState } from "react";
 import { ChevronDown, ChevronUp, Minus, SlidersHorizontal } from "lucide-react";
+import { DEFAULT_CRITERIA } from "../../constants/criteria";
+import useCountUp from "../../hooks/useCountUp";
+import WeightsDrawer from "./WeightsDrawer";
 import styles from "./ScoreCard.module.css";
 
 const RING_RADIUS = 84;
@@ -15,10 +17,18 @@ function rating({ score, weight }) {
   return { label: "Below average", Icon: ChevronDown };
 }
 
-export default function ScoreCard({ overallScore, categories, className = "" }) {
+export default function ScoreCard({
+  overallScore,
+  categories,
+  weights,
+  onWeightsChange,
+  className = "",
+}) {
   const gradientId = useId();
-  const score = overallScore ?? 0;
-  const dash = (score / 10) * RING_LENGTH;
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const shownScore = useCountUp(overallScore);
+  // The ring follows the real score; CSS animates it there.
+  const dash = ((overallScore ?? 0) / 10) * RING_LENGTH;
 
   return (
     <section
@@ -47,6 +57,7 @@ export default function ScoreCard({ overallScore, categories, className = "" }) 
           />
           {overallScore != null && (
             <circle
+              className={styles.arc}
               cx="100"
               cy="100"
               r={RING_RADIUS}
@@ -59,11 +70,18 @@ export default function ScoreCard({ overallScore, categories, className = "" }) 
             />
           )}
         </svg>
-        <p className={styles.number}>
+        {/* The counting number is hidden from screen readers, which get the
+            final score once instead. */}
+        <p className={styles.number} aria-hidden="true">
           <span className={styles.value}>
-            {overallScore != null ? overallScore.toFixed(1) : "–"}
+            {shownScore != null ? shownScore.toFixed(1) : "–"}
           </span>
           <span className={styles.outOf}>out of 10</span>
+        </p>
+        <p className={styles.srOnly}>
+          {overallScore != null
+            ? `${overallScore.toFixed(1)} out of 10`
+            : "No score"}
         </p>
       </div>
 
@@ -87,12 +105,27 @@ export default function ScoreCard({ overallScore, categories, className = "" }) 
         })}
       </ul>
 
-      {/* Opens the weightings drawer once that lands; until then it goes to
-          the Criteria page, which edits the same weights. */}
-      <Link to="/criteria" className={styles.adjust}>
+      <button
+        type="button"
+        className={styles.adjust}
+        aria-haspopup="dialog"
+        onClick={() => setDrawerOpen(true)}
+      >
         <SlidersHorizontal size={16} strokeWidth={2.2} aria-hidden="true" />
         Adjust weightings
-      </Link>
+      </button>
+
+      <WeightsDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        shownScore={shownScore}
+        score={overallScore}
+        weights={weights}
+        onWeightChange={(id, value) =>
+          onWeightsChange({ ...weights, [id]: value })
+        }
+        onReset={() => onWeightsChange(DEFAULT_CRITERIA.weights)}
+      />
     </section>
   );
 }

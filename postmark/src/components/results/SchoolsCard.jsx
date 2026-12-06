@@ -78,6 +78,7 @@ export default function SchoolsCard({ schools, failed, className = "" }) {
       </div>
 
       <div
+        key={tab}
         role="tabpanel"
         id={panelId}
         aria-labelledby={tabId(tab)}

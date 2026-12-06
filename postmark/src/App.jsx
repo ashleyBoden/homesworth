@@ -27,7 +27,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home setCriteria={setCriteria} />} />
           <Route path="/howitworks" element={<HowItWorks />} />
-          <Route path="/results" element={<Results criteria={criteria} />} />
+          <Route path="/results" element={<Results criteria={criteria} setCriteria={setCriteria} />} />
           <Route path="/criteria" element={<Criteria criteria={criteria} setCriteria={setCriteria}/>} />
         </Route>
       </Routes>

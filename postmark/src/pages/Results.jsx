@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import styles from "./Results.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { calculateScores } from "../utils/scoring";
 import { OverpassAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
@@ -30,7 +30,7 @@ import {
 
 const years = getLast5Years();
 
-export default function Results({ criteria }) {
+export default function Results({ criteria, setCriteria }) {
   const location = useLocation();
   const { postcode } = location.state;
   const [locationData, setLocationData] = useState(null);
@@ -44,7 +44,12 @@ export default function Results({ criteria }) {
   const [landRegistryDistrict, setLandRegistryDistrict] = useState(null);
   const [landRegistryStreetName, setLandRegistryStreetName] = useState(null);
   const [areaUsed, setAreaUsed] = useState(null);
-  const housePriceStats = priceData ? housePriceData(priceData) : null;
+  // Memoised so changing the weights doesn't hand the charts new data and
+  // restart their line animations.
+  const housePriceStats = useMemo(
+    () => (priceData ? housePriceData(priceData) : null),
+    [priceData],
+  );
   const { currentPrice, priceChange } = housePriceStats || {};
 
   // [{ month, crimes }] for the last 12 published months, oldest first.
@@ -54,6 +59,7 @@ export default function Results({ criteria }) {
     ? processCrimeData(latestCrimeMonth.crimes)
     : null;
   const { total, mostCommonCategory } = crimeStats || {};
+  const crimeTrendData = useMemo(() => crimeTrend(crimeMonths), [crimeMonths]);
 
   const [commuteData, setCommuteData] = useState(null);
   const [overpassData, setOverpassData] = useState(null);
@@ -216,6 +222,10 @@ export default function Results({ criteria }) {
               className={`${styles.span4} ${styles.score}`}
               overallScore={scores.overallScore}
               categories={scores.categories}
+              weights={criteria.weights}
+              onWeightsChange={(weights) =>
+                setCriteria({ ...criteria, weights })
+              }
             />
             <GettingAroundCard
               className={styles.span4}
@@ -242,7 +252,7 @@ export default function Results({ criteria }) {
               total={total}
               month={latestCrimeMonth?.month}
               mostCommonCategory={mostCommonCategory}
-              trend={crimeTrend(crimeMonths)}
+              trend={crimeTrendData}
               unavailableMessage={crimeUnavailable}
             />
           </div>

@@ -34,6 +34,35 @@
   gap: var(--grid-gap);
 }
 
+/* Cards fade up one after another on load, and lift slightly on hover. */
+.grid > section {
+  animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.grid > section:nth-child(2) { animation-delay: 0.06s; }
+.grid > section:nth-child(3) { animation-delay: 0.12s; }
+.grid > section:nth-child(4) { animation-delay: 0.18s; }
+.grid > section:nth-child(5) { animation-delay: 0.24s; }
+.grid > section:nth-child(6) { animation-delay: 0.3s; }
+.grid > section:nth-child(7) { animation-delay: 0.36s; }
+
+.grid > section:not(.score):hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 14px 30px -14px rgba(147, 51, 234, 0.3);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 .span4 {
   grid-column: span 4;
 }
