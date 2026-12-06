@@ -82,6 +82,20 @@ export async function OverpassAPI(latitude, longitude) {
       ),
     }));
 
+  const busData = overpassJson.elements
+    .filter((el) => el.tags.highway === "bus_stop")
+    .map((el) => ({
+      name: el.tags.name ?? "",
+      lat: el.lat ?? el.center.lat,
+      lon: el.lon ?? el.center.lon,
+      distance: straightLineDistance(
+        latitude,
+        longitude,
+        el.lat ?? el.center.lat,
+        el.lon ?? el.center.lon,
+      ),
+    }));
+
   const gymData = overpassJson.elements
     .filter((el) =>
       ["fitness_centre", "sports_centre"].includes(el.tags.leisure),
@@ -119,5 +133,6 @@ export async function OverpassAPI(latitude, longitude) {
     schoolData,
     trainData,
     tramData,
+    busData,
   };
 }

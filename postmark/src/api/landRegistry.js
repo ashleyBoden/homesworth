@@ -1,10 +1,13 @@
 import { devLog } from "../utils/miscFunctions";
 
+// The most transactions the API returns per request (it ignores anything higher).
+export const LAND_REGISTRY_PAGE_SIZE = 200;
+
 async function fetchLandRegistryData(field, value, years) {
   const landRegistryRes = await Promise.all(
     years.map((year) =>
       fetch(
-        `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress.${field}=${encodeURIComponent(value)}&min-transactionDate=${year}-01-01&max-transactionDate=${year}-12-31&_page=0&_pageSize=50`,
+        `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress.${field}=${encodeURIComponent(value)}&min-transactionDate=${year}-01-01&max-transactionDate=${year}-12-31&_page=0&_pageSize=${LAND_REGISTRY_PAGE_SIZE}`,
       ),
     ),
   );

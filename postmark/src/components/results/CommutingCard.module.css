@@ -1,0 +1,39 @@
+/* Rows stretch to fill the card height. */
+.list {
+  flex: 1;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-tile);
+  background: var(--tile);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.distance {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The nearest city is highlighted. */
+.nearest {
+  background: var(--tile-pink);
+}
+
+.nearest .distance {
+  color: var(--accent);
+  font-weight: 600;
+}

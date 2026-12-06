@@ -14,11 +14,11 @@
   line-height: 1.5;
 }
 
-a:hover {
+.main a:hover {
   font-weight: bold;
 }
 
-ul {
+.main ul {
   color: white;
   font-size: 1.2rem;
   text-align: left;
@@ -75,11 +75,11 @@ ul {
     border: 1px solid var(--border);
   }
 
-  ul {
+  .main ul {
     margin: 0px 0px 20px 20px;
   }
 
-  li {
+  .main li {
     font-size: 1rem;
     line-height: 1.4;
   }

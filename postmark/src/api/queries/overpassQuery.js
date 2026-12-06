@@ -19,10 +19,13 @@ export function overpassQuery(latitude, longitude) {
         nwr["railway"="tram_stop"](around:3000,${latitude},${longitude});
     )->.transport;
 
+    nwr["highway"="bus_stop"](around:1000, ${latitude}, ${longitude})->.busStops;
+
     .supermarkets out tags center;
     .gyms out tags center;
     .schools out tags center;
     .transport out tags center;
+    .busStops out tags center;
     `;
 
   return query;
