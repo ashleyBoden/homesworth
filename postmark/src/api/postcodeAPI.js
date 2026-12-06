@@ -8,3 +8,12 @@ export async function getPostcodeData(postcode) {
 
     return postcodeData
 }
+
+export async function getPostcodeSuggestions(query, { signal } = {}) {
+    const res = await fetch(
+      `https://api.postcodes.io/postcodes/${encodeURIComponent(query)}/autocomplete`,
+      { signal },
+    );
+    const data = await res.json();
+    return data.result ?? [];
+}
