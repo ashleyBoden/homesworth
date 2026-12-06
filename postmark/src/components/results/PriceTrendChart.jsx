@@ -50,6 +50,35 @@ function formatTooltip(value, name, item) {
   return [label, name];
 }
 
+// A tick step of 1, 2 or 5 × a power of ten, about a quarter of `span`. (No
+// 2.5: £2.5k steps would show as rounded, misleading £k labels.)
+function niceStep(span) {
+  const rough = span / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const multiple = [1, 2, 5, 10].find((m) => m * power >= rough);
+  return multiple * power;
+}
+
+// Y-axis from a little below the lowest plotted price to a little above the
+// highest, on round ticks, so the lines use the chart's height instead of
+// sitting in the top third above £0.
+function priceAxis(data, types) {
+  const values = data.flatMap((row) =>
+    types.map((type) => row[type]).filter((value) => value != null),
+  );
+  if (values.length === 0) return {};
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  // 10% padding, or 10% of the price itself if every point is the same.
+  const pad = (max - min || max) * 0.1;
+  const step = niceStep(max - min + 2 * pad);
+  const low = Math.max(0, Math.floor((min - pad) / step) * step);
+  const high = Math.ceil((max + pad) / step) * step;
+  const ticks = [];
+  for (let tick = low; tick <= high + step / 2; tick += step) ticks.push(tick);
+  return { domain: [low, high], ticks };
+}
+
 // Median sold price per year, one line per house type. Years with too few
 // sales of a type are gaps, and types with too few plotted years are left out
 // (see housePriceData).
@@ -57,6 +86,7 @@ export default function PriceTrendChart({ data, types, fiveYearChange }) {
   const first = data[0]?.year;
   const last = data.at(-1)?.year;
   const reducedMotion = usePrefersReducedMotion();
+  const { domain, ticks } = priceAxis(data, types);
 
   return (
     <div className={styles.chart}>
@@ -80,6 +110,8 @@ export default function PriceTrendChart({ data, types, fiveYearChange }) {
                 tickLine={false}
               />
               <YAxis
+                domain={domain}
+                ticks={ticks}
                 tick={TICK}
                 tickFormatter={formatPriceShort}
                 axisLine={false}

@@ -9,6 +9,15 @@ function formatChange(change) {
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;
 }
 
+// When the API's result limit was hit the count is only a minimum, so show it
+// rounded down ("Over 200") rather than an exact-looking "219+".
+function formatSalesCount(count, capped) {
+  if (!capped) return count.toLocaleString("en-GB");
+  // count - 1 so exactly 200 reads "Over 100", not an untrue "Over 200".
+  const floor = count > 100 ? Math.floor((count - 1) / 100) * 100 : count - 1;
+  return `Over ${floor.toLocaleString("en-GB")}`;
+}
+
 export default function HousePricesCard({
   stats,
   source,
@@ -94,8 +103,7 @@ export default function HousePricesCard({
             <div>
               <dt className={styles.statLabel}>Sales in the past year</dt>
               <dd className={styles.stripValue}>
-                {salesPastYear}
-                {salesCapped ? "+" : ""}
+                {formatSalesCount(salesPastYear, salesCapped)}
               </dd>
             </div>
             <div>
