@@ -136,7 +136,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
             aria-activedescendant={
               activeIndex >= 0 ? optionId(activeIndex) : undefined
             }
-            placeholder="Enter a postcode, e.g. NG6 8JU"
+            placeholder="Enter a postcode"
           />
           <button type="submit" className={styles.go}>
             Score it
