@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Homesworth — how it works</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bricolage+Grotesque:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF9F4}
+a{color:#9333EA}a:hover{color:#7E22CE}
+h1,h2,h3,p{margin:0}
+nav a:hover{color:#9333EA!important}
+@keyframes hwUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.hw-in{animation:hwUp .55s cubic-bezier(.2,.8,.2,1) both}
+.hw-d1{animation-delay:.08s}.hw-d2{animation-delay:.16s}.hw-d3{animation-delay:.24s}
+.hw-card{transition:transform .2s ease,box-shadow .2s ease}
+.hw-card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px #F6E6DC,0 14px 30px -14px rgba(147,51,234,0.3)!important}
+.hw-primary,.hw-secondary{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background-color .18s ease}
+.hw-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(225,29,116,0.32),0 16px 32px -10px rgba(147,51,234,0.55)!important}
+.hw-secondary:hover{transform:translateY(-2px);border-color:#C084FC!important;background-color:#FDF8FF!important}
+a:focus-visible{outline:3px solid #C084FC;outline-offset:3px}
+.hw-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.hw-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:860px){.hw-3,.hw-2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.hw-in{animation:none}.hw-card,.hw-primary,.hw-secondary{transition:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:radial-gradient(700px 320px at 50% 0%,rgba(236,72,153,0.1),transparent 70%),#FFF9F4;font-family:Inter,system-ui,sans-serif;color:#2A1B24">
+<header style="max-width:1280px;margin:0 auto;padding:24px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+<a href="Home.dc.html" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#2A1B24;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px">
+<span aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FB923C,#EC4899 50%,#7C3AED)"></span>Homesworth</a>
+<nav style="display:flex;gap:28px;font-size:15px;font-weight:500"><a href="HowItWorks.dc.html" aria-current="page" style="text-decoration:none;color:#9333EA">How it works</a></nav>
+</header>
+
+<main style="max-width:1080px;margin:0 auto;padding:48px 32px 96px;box-sizing:border-box">
+<section class="hw-in" style="text-align:center;max-width:720px;margin:0 auto">
+<p style="font-size:13px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#9333EA">How it works</p>
+<h1 style="font-family:'Bricolage Grotesque',sans-serif;font-size:56px;line-height:1.05;font-weight:700;letter-spacing:-0.02em;margin-top:12px">One score for any postcode, built around you</h1>
+<p style="font-size:19px;line-height:1.5;color:#5A4450;margin-top:16px">Homesworth pulls together public data on house prices, getting around, local amenities, schools and crime, then weighs it by what matters to you.</p>
+</section>
+
+<section style="margin-top:72px">
+<h2 class="hw-in" style="font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:700">Three steps</h2>
+<ol class="hw-3" style="list-style:none;padding:0;margin:20px 0 0">
+<li class="hw-card hw-in hw-d1" style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 0 0 1px #F6E6DC">
+<span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#E11D74,#9333EA);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">1</span>
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;margin-top:16px">Tell us what matters</h3>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:6px">Use the sliders to say how much each category counts, or skip it and use our defaults.</p>
+</li>
+<li class="hw-card hw-in hw-d2" style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 0 0 1px #F6E6DC">
+<span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#E11D74,#9333EA);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">2</span>
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;margin-top:16px">Search a postcode</h3>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:6px">Enter any UK postcode. We fetch the latest data for that area in a few seconds.</p>
+</li>
+<li class="hw-card hw-in hw-d3" style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 0 0 1px #F6E6DC">
+<span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#E11D74,#9333EA);color:#fff;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">3</span>
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:21px;font-weight:600;margin-top:16px">Get your score</h3>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:6px">See an overall score out of 10, the detail behind it, and adjust your weightings right on the results page.</p>
+</li>
+</ol>
+</section>
+
+<section class="hw-2 hw-in" style="margin-top:72px;align-items:center">
+<div>
+<h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:700">How the score adds up</h2>
+<p style="font-size:16px;line-height:1.6;color:#5A4450;margin-top:12px">Each category gets its own score out of 10 from the data for that postcode. Your overall score is an average of those, weighted by your sliders, so the things you care about most count the most.</p>
+<p style="font-size:16px;line-height:1.6;color:#5A4450;margin-top:12px">If some data isn't available for a postcode, we score what we can and tell you what's missing, rather than guessing.</p>
+</div>
+<div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 0 22px rgba(225,29,116,0.1),0 12px 28px -12px rgba(147,51,234,0.3)">
+<p style="font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:#5A4450">Example</p>
+<ul style="list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:10px;font-size:15px">
+<li style="display:flex;justify-content:space-between;gap:12px"><span>Commute <span style="color:#6E5763">· Matters most</span></span><span style="font-weight:600;font-variant-numeric:tabular-nums">9.2</span></li>
+<li style="display:flex;justify-content:space-between;gap:12px"><span>House prices <span style="color:#6E5763">· Very important</span></span><span style="font-weight:600;font-variant-numeric:tabular-nums">8.7</span></li>
+<li style="display:flex;justify-content:space-between;gap:12px"><span>Crime <span style="color:#6E5763">· Important</span></span><span style="font-weight:600;font-variant-numeric:tabular-nums">4.6</span></li>
+</ul>
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:16px;border-top:1px solid #F3DDD0">
+<span style="font-weight:600">Overall score</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-size:36px;font-weight:700;color:#9333EA">8.0</span>
+</div>
+</div>
+</section>
+
+<section style="margin-top:72px">
+<h2 class="hw-in" style="font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:700">Where the data comes from</h2>
+<p class="hw-in" style="font-size:16px;color:#5A4450;margin-top:8px">All free, public data. Nothing about you is stored.</p>
+<div class="hw-2" style="margin-top:20px">
+<div class="hw-card hw-in hw-d1" style="background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 0 0 1px #F6E6DC">
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:600">HM Land Registry</h3>
+<p style="font-size:14px;color:#9333EA;font-weight:600;margin-top:2px">House prices</p>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:8px">Every recorded sale in England and Wales, used for median prices, trends and recent sales.</p>
+</div>
+<div class="hw-card hw-in hw-d2" style="background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 0 0 1px #F6E6DC">
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:600">Police UK</h3>
+<p style="font-size:14px;color:#9333EA;font-weight:600;margin-top:2px">Crime</p>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:8px">Street-level crime reported around the postcode. Usually a couple of months behind.</p>
+</div>
+<div class="hw-card hw-in hw-d1" style="background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 0 0 1px #F6E6DC">
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:600">OpenStreetMap</h3>
+<p style="font-size:14px;color:#9333EA;font-weight:600;margin-top:2px">Getting around, amenities, schools</p>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:8px">Stations, stops, shops, gyms and schools nearby, mapped by a worldwide community.</p>
+</div>
+<div class="hw-card hw-in hw-d2" style="background:#fff;border-radius:20px;padding:22px 24px;box-shadow:0 0 0 1px #F6E6DC">
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:600">postcodes.io</h3>
+<p style="font-size:14px;color:#9333EA;font-weight:600;margin-top:2px">Location and commute</p>
+<p style="font-size:15px;line-height:1.55;color:#5A4450;margin-top:8px">Finds where a postcode is, which we use to work out the distance to nearby cities.</p>
+</div>
+</div>
+<p class="hw-in" style="font-size:14px;color:#5A4450;background:#FFF4EC;border-radius:14px;padding:14px 18px;margin-top:20px"><strong style="color:#2A1B24">Coverage:</strong> house price data covers England and Wales only, so postcodes in Scotland and Northern Ireland are scored on the other categories.</p>
+</section>
+
+<section class="hw-in" style="margin-top:80px;text-align:center;background:#fff;border-radius:24px;padding:48px 32px;box-shadow:0 0 22px rgba(225,29,116,0.1),0 12px 28px -12px rgba(147,51,234,0.3)">
+<h2 style="font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:700">Ready to find your postcode?</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:540px;margin:24px auto 0">
+<a href="Criteria.dc.html" class="hw-primary" style="display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;background:linear-gradient(135deg,#E11D74,#9333EA);color:#fff;text-decoration:none;font-weight:600;font-size:17px;box-shadow:0 0 22px rgba(225,29,116,0.22),0 10px 26px -8px rgba(147,51,234,0.45)">Set your criteria</a>
+<a href="Home.dc.html" class="hw-secondary" style="display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;border:2px solid #E9D5FF;background:#fff;color:#2A1B24;text-decoration:none;font-weight:600;font-size:17px;box-sizing:border-box">Search with defaults</a>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1960}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

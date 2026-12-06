@@ -1,0 +1,183 @@
+/* Stop the page scrolling behind the open drawer. */
+:global(html):has(.drawer[open]) {
+  overflow: hidden;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100%);
+  max-width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--page);
+  color: var(--text);
+  box-shadow: -20px 0 50px -20px rgba(42, 27, 36, 0.35);
+}
+
+.drawer[open] {
+  animation: slideIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.drawer::backdrop {
+  background: rgba(42, 27, 36, 0.35);
+}
+
+.drawer[open]::backdrop {
+  animation: dim 0.25s ease;
+}
+
+.drawer:focus-visible {
+  outline: none;
+}
+
+/* Fills the dialog, so clicks on the dialog element itself are backdrop
+   clicks. */
+.panel {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-subtle);
+}
+
+.score {
+  text-align: right;
+}
+
+.scoreLabel {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.scoreValue {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.slider {
+  padding: 14px 18px 4px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.sliderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.sliderName {
+  font-weight: 600;
+}
+
+.level {
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.done {
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--cta-gradient);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow:
+    0 0 22px rgba(225, 29, 116, 0.22),
+    0 10px 26px -8px rgba(147, 51, 234, 0.45);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.done:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 30px rgba(225, 29, 116, 0.32),
+    0 16px 32px -10px rgba(147, 51, 234, 0.55);
+}
+
+.done:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.reset {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.reset:hover {
+  color: var(--accent-hover);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}

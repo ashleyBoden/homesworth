@@ -1,1 +1,0 @@
-export const maxDeprivationRank = 32844;

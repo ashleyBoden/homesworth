@@ -1,137 +1,93 @@
+/* The glow sits at the top of the window, behind the nav, so it goes on the
+   body, and only while the Results page is mounted (same as Home). */
+:global(body):has(.page) {
+  background: var(--page-glow), var(--page);
+}
+
 .main {
-  min-height: calc(100vh - 300px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  max-width: 1000px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
+  padding: 8px 32px 64px;
 }
 
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  padding-bottom: 24px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .postcode {
-  font-size: 3rem;
+  font-size: 48px;
   font-weight: 700;
-  line-height: 1;
-  margin-bottom: 8px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
 }
 
 .location {
-  color: var(--text-secondary);
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.scoreCircle {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-}
-
-.scoreName {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  margin-top: 8px;
-  align-self: center;
-  font-weight: 600;
-  text-align: center;
-}
-
-.scoreCoverage {
-  color: var(--text-secondary);
-  font-size: 0.8rem;
   margin-top: 4px;
-  max-width: 220px;
-  align-self: center;
-  text-align: center;
+  font-size: 18px;
+  color: var(--text-subtle);
 }
 
-.headerRight {
-  align-items: center;
-  position: relative;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--grid-gap);
 }
 
-.scoreNumber {
-  font-size: 2.5rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text-primary);
-  position: absolute;
-  top: 40px;
-  left: 45px;
+/* Cards fade up one after another on load, and lift slightly on hover. */
+.grid > section {
+  animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  will-change: transform;
 }
 
-.scoreLabel {
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  text-transform: uppercase;
-  margin-top: 8px;
-  align-self: center;
-  font-weight: 600;
-  position: absolute;
-  bottom: 80px;
-  left: 65px;
-  text-align: center;
+.grid > section:nth-child(2) { animation-delay: 0.06s; }
+.grid > section:nth-child(3) { animation-delay: 0.12s; }
+.grid > section:nth-child(4) { animation-delay: 0.18s; }
+.grid > section:nth-child(5) { animation-delay: 0.24s; }
+.grid > section:nth-child(6) { animation-delay: 0.3s; }
+.grid > section:nth-child(7) { animation-delay: 0.36s; }
+
+.grid > section:not(.score):hover {
+  transform: translateY(-3px);
 }
 
-.back {
-  align-self: flex-start;
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  transition: all 0.2s ease;
-  text-decoration: none;
+/* The House prices card (.hero) keeps its own glow colour on hover; see
+   HousePricesCard.module.css. */
+.grid > section:not(.score):not(.hero):hover {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 14px 30px -14px rgba(147, 51, 234, 0.3);
 }
 
-.back:hover {
-  color: var(--text-primary);
-  scale: 1.01;
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
-.trendToggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  padding: 6px 12px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-bottom: 10px;
+.span4 {
+  grid-column: span 4;
 }
 
-.trendToggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+.span6 {
+  grid-column: span 6;
+}
+
+.span8 {
+  grid-column: span 8;
 }
 
 .error {
-  color: var(--negative);
-  background: rgba(232, 64, 42, 0.1);
-  border: 1px solid var(--negative);
-  border-radius: var(--radius-sm);
+  margin-top: 24px;
   padding: 12px 16px;
-  margin-bottom: 24px;
-  width: 100%;
+  border-radius: var(--radius-tile);
+  background: var(--tile);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--text);
 }
 
 .loadingContainer {
@@ -144,18 +100,18 @@
 }
 
 .spinner {
-  width: 96px;
-  height: 96px;
-  border: 4px solid var(--border);
+  width: 72px;
+  height: 72px;
+  border: 4px solid var(--divider);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
 .loadingText {
-  color: var(--text-secondary);
-  font-size: 1.1rem;
-  font-weight: bold;
+  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 @keyframes spin {
@@ -164,110 +120,29 @@
   }
 }
 
-.moreInfoButton {
-  border: none;
-  background: none;
-  color: var(--text-primary);
-  font-size: 1rem;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  margin-top: 12px;
-}
-.moreInfoButton:hover {
-  opacity: 0.8;
-}
-
-.moreInfoContent > h3 {
-  margin-top: 0;
-  color: var(--text-primary);
-}
-
-.moreInfoContent > p {
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin-top: 8px;
-  padding: 8px 16px;
-}
-
-.moreInfoOverlay {
-  margin-top: 16px;
-}
-
-.closeButton {
-  background: var(--accent-hover);
-  color: var(--text-secondary);
-  border: none;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  margin-top: 16px;
-}
-
-.closeButton:hover {
-  color: var(--text-primary);
-  scale: 1.025;
-}
-
-.smallCardsContainer {
-  display: flex;
-  flex-direction: row;
-  gap: 40px;
-  width: 100%;
-}
-
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-}
-
-.cardTitle {
-  font-weight: 600;
-}
-
-.mobileAmenitiesContainer > .cardTitle {
-  justify-self: center;
-}
-
-@media (max-width: 768px) {
-  .header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 24px;
+/* On narrow screens every card is full width and the score comes first. */
+@media (max-width: 900px) {
+  .span4,
+  .span6,
+  .span8 {
+    grid-column: span 12;
   }
 
-  .headerRight {
+  .score {
     order: -1;
   }
+}
 
-  .scoreName {
-    display: none;
+@media (max-width: 520px) {
+  .main {
+    padding: 8px 20px 64px;
   }
 
-  .back {
-    margin-bottom: 15px;
-    margin-left: 15px;
+  .postcode {
+    font-size: 36px;
   }
 
-  .mobileAmenitiesContainer {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    padding: 20px;
-    width: 90%;
-    margin: 0px 0px 20px 0px;
-    box-shadow: 0 0 5px rgba(65, 105, 225, 0.3);
-  }
-
-  .mobileAmenitiesContainer > div:last-of-type {
-    border-bottom: none;
-  }
-
-  .chevronsWrapper {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 55px;
+  .location {
+    font-size: 16px;
   }
 }

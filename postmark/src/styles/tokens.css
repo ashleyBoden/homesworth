@@ -1,0 +1,43 @@
+/* Homesworth design tokens — see docs/design/DESIGN.md */
+:root {
+  /* Colours */
+  --page: #FFF9F4;
+  --surface: #FFFFFF;
+  --tile: #FFF4EC;
+  --border: #F6E6DC;
+  --divider: #F3DDD0;
+  --text: #2A1B24;
+  --text-muted: #5A4450;
+  --text-subtle: #6E5763;
+  --accent: #9333EA;
+  --accent-hover: #7E22CE;
+  --lilac-100: #E9D5FF;
+  --lilac-200: #D8B4FE;
+  --lilac-300: #C084FC;
+  --tile-pink: #FDECF5;
+  --pink-200: #FBCFE8;
+
+  /* Gradients */
+  --cta-gradient: linear-gradient(135deg, #E11D74, #9333EA);
+  --score-gradient: linear-gradient(150deg, #E11D74 0%, #BE185D 40%, #7E22CE 100%);
+  --logo-gradient: linear-gradient(135deg, #FB923C, #EC4899 50%, #7C3AED);
+  --slider-gradient: linear-gradient(90deg, #F3E8FF, #C084FC 45%, #9333EA);
+  --page-glow: radial-gradient(700px 360px at 50% 0%, rgba(236, 72, 153, 0.12), transparent 70%);
+
+  /* Shape */
+  --radius-card-lg: 20px;
+  --radius-tile: 12px;
+  --radius-tile-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --page-max-width: 1280px;
+  --grid-gap: 24px;
+
+  /* Typography */
+  --font-heading: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Focus */
+  --focus-ring: 3px solid var(--lilac-300);
+}

@@ -1,4 +1,5 @@
 import { CITY_CENTRES } from "../constants/cities";
+import { AIRPORTS } from "../constants/airports";
 
 export function straightLineDistance(lat1, lng1, lat2, lng2) {
   const R = 6371;
@@ -17,34 +18,25 @@ export function compareDistances(a, b) {
   return a.distance - b.distance;
 }
 
-export function findNearestCity(lat, lng) {
+export function findNearestCities(lat, lng, n = 3) {
   const withDistances = Object.entries(CITY_CENTRES).map(([name, coords]) => ({
     name,
     distance: straightLineDistance(lat, lng, coords.lat, coords.lng),
   }));
 
-  const sorted = withDistances.sort(compareDistances);
-  return sorted[0];
+  return withDistances.sort(compareDistances).slice(0, n);
 }
 
-export function findNearestAmenity(places) {
-  let closest = null;
-
-  if (!places) return null;
-
-  for (const place of places) {
-    if (!closest || place.distance < closest.distance) {
-      closest = place;
-    }
-  }
-
-  return closest;
+export function findNearestAirport(lat, lng) {
+  return AIRPORTS.map((airport) => ({
+    name: airport.name,
+    distance: straightLineDistance(lat, lng, airport.lat, airport.lng),
+  })).sort(compareDistances)[0];
 }
 
-export function distanceMiles(distanceKm) {
-  const distanceInMiles = distanceKm * 0.621371;
-
-  return Number.parseFloat(distanceInMiles).toFixed(2);
+// The `n` closest places, nearest first.
+export function findNearestPlaces(places, n = 2) {
+  return places ? [...places].sort(compareDistances).slice(0, n) : [];
 }
 
 export function convertKmToMetres(distance, includeText) {
@@ -56,9 +48,7 @@ export function convertKmToMetres(distance, includeText) {
     return `${roundedDistance} metres`;
   }
 
-  var output = includeText
-    ? `${Math.round(Number.parseFloat(distance).toFixed(2))} km`
-    : Math.round(Number.parseFloat(distance).toFixed(2));
-
-  return output;
+  // One decimal place from 1 km up, so nearby places can be told apart.
+  const km = (Math.round(Number.parseFloat(distance) * 10) / 10).toFixed(1);
+  return includeText ? `${km} km` : km;
 }

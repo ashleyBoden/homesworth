@@ -104,6 +104,26 @@
         "railway": "tram_stop",
         "name": "Bulwell"
       }
+    },
+    {
+      "type": "node",
+      "id": 10,
+      "lat": 53.0016,
+      "lon": -1.2011,
+      "tags": {
+        "highway": "bus_stop",
+        "name": "Highbury Road"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11,
+      "lat": 52.9989,
+      "lon": -1.2032,
+      "tags": {
+        "highway": "bus_stop",
+        "name": "Ragdale Road"
+      }
     }
   ]
 }

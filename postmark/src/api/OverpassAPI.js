@@ -1,16 +1,31 @@
 import { straightLineDistance } from "../utils/distance";
+import { isSchoolOfType, schoolTypes } from "../utils/schoolTypes";
 import overpassSample from "../mockData/sampleOverpass.json";
-import { overpassQuery } from "./queries/overpassQuery";
+import { nearbyQuery, overpassQuery } from "./queries/overpassQuery";
 import { OVERPASS_SERVERS } from "../constants/overpassServers";
+import { CATEGORIES } from "../constants/criteria";
+import { NEARBY_RADIUS_KM, isNamed } from "../utils/nearby";
 const inDev = import.meta.env.DEV;
 
-async function fetchFromOverpass(query) {
+const SCHOOL_TYPE_IDS = CATEGORIES.find((c) => c.id === "schools").types.map(
+  (t) => t.id,
+);
+
+// The cards show the closest and second closest, so a list with fewer than
+// this many places within 1 km is searched again more widely.
+const PLACES_SHOWN = 2;
+
+// The wider search runs in the background, so a slow server is given up on
+// sooner than for the main search.
+const NEARBY_TIMEOUT_MS = 10000;
+
+async function fetchFromOverpass(query, timeoutMs = 25000) {
   for (const server of OVERPASS_SERVERS) {
     try {
       const res = await fetch(server, {
         method: "POST",
         body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
 
       if (!res.ok) {
@@ -28,6 +43,47 @@ async function fetchFromOverpass(query) {
   throw new Error("All Overpass servers failed. Please wait and retry...");
 }
 
+// Major UK supermarket chains, matched anywhere in the name (e.g. "Tesco
+// Express", "Sainsbury's Local", "The Co-operative Food", "M&S Simply Food").
+const MAJOR_CHAINS =
+  /\b(tesco|sainsbury(['’]?s)?|asda|morrisons|aldi|lidl|co-?op(erative)?|waitrose|m\s*&\s*s|marks\s*(&|and)\s*spencer|iceland)\b/i;
+
+// Small independents are often tagged as supermarkets in OpenStreetMap. Only
+// count shops that are branded or whose name is a major chain. This applies
+// to counts and scoring as well as the closest places shown.
+const isSupermarket = (el) =>
+  el.tags.shop === "supermarket" &&
+  Boolean(
+    el.tags.brand ||
+      el.tags["brand:wikidata"] ||
+      MAJOR_CHAINS.test(el.tags.name ?? ""),
+  );
+const isGym = (el) =>
+  ["fitness_centre", "sports_centre"].includes(el.tags.leisure);
+const isSchool = (el) => ["school", "kindergarten"].includes(el.tags.amenity);
+
+// The name to show, falling back to the brand. Places with neither are kept
+// for counts and scoring but are never shown (see `nearbyPlaces`).
+const brandedName = (el) => ({ name: el.tags.name ?? el.tags.brand ?? "" });
+const schoolDetails = (el) => ({
+  name: el.tags.name ?? el.tags.brand ?? el.tags["addr:housename"] ?? "",
+  types: schoolTypes(el.tags),
+});
+
+// The places in `elements` that match, with their distance from the postcode.
+function placesFrom(elements, latitude, longitude, matches, details) {
+  return elements.filter(matches).map((el) => {
+    const lat = el.lat ?? el.center.lat;
+    const lon = el.lon ?? el.center.lon;
+    return {
+      ...details(el),
+      lat,
+      lon,
+      distance: straightLineDistance(latitude, longitude, lat, lon),
+    };
+  });
+}
+
 export async function OverpassAPI(latitude, longitude) {
   /*
   const overpassJson = await fetchFromOverpass(
@@ -38,79 +94,41 @@ export async function OverpassAPI(latitude, longitude) {
     ? await fetchFromOverpass(overpassQuery(latitude, longitude))
     : overpassSample;
 
-  const supermarketData = overpassJson.elements
-    .filter((el) => el.tags.shop === "supermarket")
-    .map((el) => ({
-      name: el.tags.name ?? el.tags.brand ?? "",
-      lat: el.lat ?? el.center.lat,
-      lon: el.lon ?? el.center.lon,
-      distance: straightLineDistance(
-        latitude,
-        longitude,
-        el.lat ?? el.center.lat,
-        el.lon ?? el.center.lon,
-      ),
-    }));
+  const places = (matches, details) =>
+    placesFrom(overpassJson.elements, latitude, longitude, matches, details);
 
-  const trainData = overpassJson.elements
-    .filter((el) => ["station", "halt"].includes(el.tags.railway))
-    .map((el) => ({
-      name: el.tags.name ?? "",
-      type: el.tags.railway,
-      lat: el.lat ?? el.center.lat,
-      lon: el.lon ?? el.center.lon,
-      distance: straightLineDistance(
-        latitude,
-        longitude,
-        el.lat ?? el.center.lat,
-        el.lon ?? el.center.lon,
-      ),
-    }));
+  const supermarketData = places(isSupermarket, brandedName);
+  const gymData = places(isGym, brandedName);
+  const schoolData = places(isSchool, schoolDetails);
 
-  const tramData = overpassJson.elements
-    .filter((el) => ["tram_stop"].includes(el.tags.railway))
-    .map((el) => ({
-      name: el.tags.name ?? "",
-      lat: el.lat ?? el.center.lat,
-      lon: el.lon ?? el.center.lon,
-      distance: straightLineDistance(
-        latitude,
-        longitude,
-        el.lat ?? el.center.lat,
-        el.lon ?? el.center.lon,
-      ),
-    }));
+  const trainData = places(
+    (el) => ["station", "halt"].includes(el.tags.railway),
+    (el) => ({ name: el.tags.name ?? "", type: el.tags.railway }),
+  );
 
-  const gymData = overpassJson.elements
-    .filter((el) =>
-      ["fitness_centre", "sports_centre"].includes(el.tags.leisure),
-    )
-    .map((el) => ({
-      name: el.tags.name ?? el.tags.brand ?? "",
-      lat: el.lat ?? el.center.lat,
-      lon: el.lon ?? el.center.lon,
-      distance: straightLineDistance(
-        latitude,
-        longitude,
-        el.lat ?? el.center.lat,
-        el.lon ?? el.center.lon,
-      ),
-    }));
+  const tramData = places(
+    (el) => el.tags.railway === "tram_stop",
+    (el) => ({ name: el.tags.name ?? "" }),
+  );
 
-  const schoolData = overpassJson.elements
-    .filter((el) => el.tags.amenity === "school")
-    .map((el) => ({
-      name: el.tags.name ?? el.tags["addr:housename"],
-      type: el.tags.school ?? "",
-      lat: el.lat ?? el.center.lat,
-      lon: el.lon ?? el.center.lon,
-      distance: straightLineDistance(
-        latitude,
-        longitude,
-        el.lat ?? el.center.lat,
-        el.lon ?? el.center.lon,
+  const busData = places(
+    (el) => el.tags.highway === "bus_stop",
+    (el) => ({ name: el.tags.name ?? "" }),
+  );
+
+  // Which categories need the wider search for their nearest places. Only
+  // places with a name can be shown, so only those count here. Skipped in
+  // development, where the data is a fixed sample.
+  const fewNamed = (list) => list.filter(isNamed).length < PLACES_SHOWN;
+  const needsWidening = {
+    supermarkets: !inDev && fewNamed(supermarketData),
+    gyms: !inDev && fewNamed(gymData),
+    schools:
+      !inDev &&
+      SCHOOL_TYPE_IDS.some((type) =>
+        fewNamed(schoolData.filter((s) => isSchoolOfType(s, type))),
       ),
-    }));
+  };
 
   return {
     supermarketData,
@@ -118,5 +136,28 @@ export async function OverpassAPI(latitude, longitude) {
     schoolData,
     trainData,
     tramData,
+    busData,
+    needsWidening,
+  };
+}
+
+// Searches up to 5 km for the categories in `needs`, to find the nearest
+// places. Returns a list for each requested category only; these are for
+// showing the nearest places, never for counts or scoring.
+export async function OverpassNearbyAPI(latitude, longitude, needs) {
+  const overpassJson = await fetchFromOverpass(
+    nearbyQuery(latitude, longitude, needs, NEARBY_RADIUS_KM * 1000),
+    NEARBY_TIMEOUT_MS,
+  );
+
+  const places = (matches, details) =>
+    placesFrom(overpassJson.elements, latitude, longitude, matches, details);
+
+  return {
+    ...(needs.supermarkets && {
+      supermarkets: places(isSupermarket, brandedName),
+    }),
+    ...(needs.gyms && { gyms: places(isGym, brandedName) }),
+    ...(needs.schools && { schools: places(isSchool, schoolDetails) }),
   };
 }
