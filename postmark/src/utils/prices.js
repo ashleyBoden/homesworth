@@ -10,6 +10,11 @@ export const PROPERTY_TYPES = {
   "flat-maisonette": "Flat",
 };
 
+// Price trend chart: sales a type needs in a year before that year is plotted,
+// and plotted years a type needs before it is shown at all.
+const MIN_SALES_PER_POINT = 5;
+const MIN_PLOTTED_YEARS = 3;
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function median(values) {
@@ -123,20 +128,26 @@ export function housePriceData(housingData) {
     }));
 
   // Median price per property type per year, as chart rows:
-  // { year: "2024", Detached: 250000, Terraced: 140000, ... }
+  // { year: "2024", Detached: 250000, Terraced: 140000, ...,
+  //   counts: { Detached: 7, Terraced: 12, ... } }
+  // A median from a handful of sales swings wildly, so a year with too few
+  // sales of a type is left as a gap.
   const typeTrend = years.map((year, index) => {
-    const row = { year: year.toString() };
+    const row = { year: year.toString(), counts: {} };
     for (const type of Object.values(PROPERTY_TYPES)) {
-      row[type] = median(
-        (itemsByYear[index] ?? [])
-          .filter((item) => propertyType(item) === type)
-          .map((item) => item.pricePaid),
-      );
+      const prices = (itemsByYear[index] ?? [])
+        .filter((item) => propertyType(item) === type)
+        .map((item) => item.pricePaid);
+      row[type] =
+        prices.length >= MIN_SALES_PER_POINT ? median(prices) : null;
+      row.counts[type] = prices.length;
     }
     return row;
   });
-  const trendTypes = Object.values(PROPERTY_TYPES).filter((type) =>
-    typeTrend.some((row) => row[type] != null),
+  // Types with too few plotted years don't show a trend, so leave them out.
+  const trendTypes = Object.values(PROPERTY_TYPES).filter(
+    (type) =>
+      typeTrend.filter((row) => row[type] != null).length >= MIN_PLOTTED_YEARS,
   );
 
   // Sales in the 12 months up to today. Each yearly request is capped at the
