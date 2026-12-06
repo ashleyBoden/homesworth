@@ -3,11 +3,19 @@ import { devLog } from "../utils/miscFunctions";
 // The most transactions the API returns per request (it ignores anything higher).
 export const LAND_REGISTRY_PAGE_SIZE = 200;
 
+// Category A only: standard sales at market value. Category B (repossessions,
+// buy-to-lets bought by companies, transfers, etc.) can be half of an area's
+// records and pulls prices far from what a normal buyer pays. The API won't
+// filter on the category URI, but it does filter on its label.
+const STANDARD_SALES_ONLY = `transactionCategory.label=${encodeURIComponent(
+  "Standard price paid transaction",
+)}`;
+
 async function fetchLandRegistryData(field, value, years) {
   const landRegistryRes = await Promise.all(
     years.map((year) =>
       fetch(
-        `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress.${field}=${encodeURIComponent(value)}&min-transactionDate=${year}-01-01&max-transactionDate=${year}-12-31&_page=0&_pageSize=${LAND_REGISTRY_PAGE_SIZE}`,
+        `https://landregistry.data.gov.uk/data/ppi/transaction-record.json?propertyAddress.${field}=${encodeURIComponent(value)}&min-transactionDate=${year}-01-01&max-transactionDate=${year}-12-31&${STANDARD_SALES_ONLY}&_page=0&_pageSize=${LAND_REGISTRY_PAGE_SIZE}`,
       ),
     ),
   );
