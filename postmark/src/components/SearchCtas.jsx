@@ -8,6 +8,7 @@ import styles from "./SearchCtas.module.css";
 // with defaults swaps the buttons for the animated search bar.
 export default function SearchCtas({
   hint = "Using default weightings",
+  note = "Defaults put commute and house prices first, then crime. You can change them any time.",
   onSearchWithDefaults,
 }) {
   const [searching, setSearching] = useState(false);
@@ -60,10 +61,7 @@ export default function SearchCtas({
           Search with defaults
         </button>
       </div>
-      <p className={styles.note}>
-        Defaults put commute and house prices first, then crime. You can change
-        them any time.
-      </p>
+      {note && <p className={styles.note}>{note}</p>}
     </>
   );
 }

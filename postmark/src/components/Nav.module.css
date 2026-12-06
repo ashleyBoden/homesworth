@@ -52,6 +52,10 @@
     color: var(--accent-hover);
 }
 
+.navLink[aria-current="page"] {
+    color: var(--accent);
+}
+
 .hamburger {
     display: none;
     min-width: 44px;

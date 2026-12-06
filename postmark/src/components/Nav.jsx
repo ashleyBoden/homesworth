@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import styles from "./Nav.module.css";
 import { useState } from "react";
 
@@ -25,7 +25,7 @@ export default function Nav() {
             </li>
           )}
           <li>
-            <Link to="/howitworks" className={styles.navLink} onClick={closeMenu}>How it works</Link>
+            <NavLink to="/howitworks" className={styles.navLink} onClick={closeMenu}>How it works</NavLink>
           </li>
         </ul>
 
