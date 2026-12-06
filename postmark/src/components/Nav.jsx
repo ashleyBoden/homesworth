@@ -1,33 +1,45 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import styles from "./Nav.module.css";
 import { useState } from "react";
 
 export default function Nav() {
-
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const closeMenu = () => setMenuOpen(false);
 
   return (
-      <nav className={styles.nav}>
-        <div className={styles.home}>
-            <Link to="/">
-                <svg width="22" height="22" viewBox="0 0 22 22">
-                    <circle cx="11" cy="11" r="10" fill="none" stroke="#0D9488" strokeWidth="2"/>
-                    <circle cx="11" cy="11" r="4" fill="none" stroke="#0D9488" strokeWidth="1.5"/>
-                </svg>
-                Homesworth
-            </Link>
-        </div>
-        <ul className={`${styles.navList} ${menuOpen ? styles.navListOpen : ""}`}>          
-          <li className={styles.navItem}><Link to="/howitworks" onClick={() => setMenuOpen(false)}>How it works</Link></li>
-          <li className={styles.navItem}><Link to="/login" onClick={() => setMenuOpen(false)}>Log in</Link></li>
+    <nav className={styles.nav} aria-label="Main">
+      <div className={styles.inner}>
+        <Link to="/" className={styles.logo} onClick={closeMenu}>
+          <span className={styles.logoDot} aria-hidden="true" />
+          Homesworth
+        </Link>
+
+        <ul
+          id="nav-links"
+          className={`${styles.navList} ${menuOpen ? styles.navListOpen : ""}`}
+        >
+          {pathname === "/results" && (
+            <li>
+              <Link to="/" className={styles.navLink} onClick={closeMenu}>New search</Link>
+            </li>
+          )}
+          <li>
+            <Link to="/howitworks" className={styles.navLink} onClick={closeMenu}>How it works</Link>
+          </li>
         </ul>
 
-        <button 
-          className={styles.hamburger} 
+        <button
+          type="button"
+          className={styles.hamburger}
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          aria-controls="nav-links"
         >
           ☰
         </button>
+      </div>
     </nav>
-  )
+  );
 }
