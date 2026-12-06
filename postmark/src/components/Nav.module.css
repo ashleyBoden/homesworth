@@ -1,50 +1,73 @@
-
-
 .nav {
     width: 100%;
+    position: relative;
+}
+
+.inner {
+    max-width: var(--page-max-width);
+    margin: 0 auto;
+    padding: 20px 32px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.25rem 2.75rem;
 }
 
-.home a {
+.logo {
     display: flex;
     align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    color: var(--text-primary);
-    font-weight: 600;
+    gap: 10px;
+    min-height: 44px;
+    font-family: var(--font-heading);
+    font-weight: 700;
     font-size: 1.25rem;
+    color: var(--text);
+}
+
+.logoDot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--logo-gradient);
+    flex-shrink: 0;
 }
 
 .navList {
     display: flex;
     flex-direction: row;
-    gap: 1.5rem;
-    font-size: 1.25rem;
+    gap: 28px;
     list-style: none;
+    font-size: 15px;
+    font-weight: 500;
 }
 
-.navItem a {
-    text-decoration: none;
-    color: var(--text-secondary);
+.navLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-muted);
+    transition: color 0.15s;
 }
 
-.navItem a:hover {
-    color: var(--text-primary);
+.navLink:hover {
+    color: var(--accent-hover);
 }
 
 .hamburger {
     display: none;
+    min-width: 44px;
+    min-height: 44px;
     background: none;
     border: none;
     font-size: 1.5rem;
-    cursor: pointer;
-    color: var(--text-primary);
+    color: var(--text);
+    border-radius: var(--radius-tile);
 }
 
 @media (max-width: 768px) {
+    .inner {
+        padding: 12px 20px;
+    }
+
     .navList {
         display: none;
     }
@@ -53,16 +76,13 @@
         display: flex;
         flex-direction: column;
         position: absolute;
-        top: 70px;
-        right: 0;
-        left: auto;
+        top: 100%;
+        right: 20px;
         background: var(--surface);
-        border: 1px solid var(--border);
-        padding: 1rem 1.5rem;
-        font-size: 1rem;
-        max-width: 200px;
-        border-radius: 0 0 0 var(--radius-sm);
-        gap: 0.75rem;
+        box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgba(147, 51, 234, 0.12);
+        padding: 8px 20px;
+        border-radius: var(--radius-tile-lg);
+        gap: 0;
         z-index: 100;
     }
 
@@ -70,11 +90,7 @@
         display: block;
     }
 
-    .home a {
-        font-size: 1.1rem;        
-    }
-
-    .nav {
-        padding: 1rem 1.5rem;
+    .logo {
+        font-size: 1.1rem;
     }
 }
