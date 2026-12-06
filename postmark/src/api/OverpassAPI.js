@@ -4,7 +4,7 @@ import overpassSample from "../mockData/sampleOverpass.json";
 import { nearbyQuery, overpassQuery } from "./queries/overpassQuery";
 import { OVERPASS_SERVERS } from "../constants/overpassServers";
 import { CATEGORIES } from "../constants/criteria";
-import { NEARBY_RADIUS_KM } from "../utils/nearby";
+import { NEARBY_RADIUS_KM, isNamed } from "../utils/nearby";
 const inDev = import.meta.env.DEV;
 
 const SCHOOL_TYPE_IDS = CATEGORIES.find((c) => c.id === "schools").types.map(
@@ -43,14 +43,30 @@ async function fetchFromOverpass(query, timeoutMs = 25000) {
   throw new Error("All Overpass servers failed. Please wait and retry...");
 }
 
-const isSupermarket = (el) => el.tags.shop === "supermarket";
+// Major UK supermarket chains, matched anywhere in the name (e.g. "Tesco
+// Express", "Sainsbury's Local", "The Co-operative Food", "M&S Simply Food").
+const MAJOR_CHAINS =
+  /\b(tesco|sainsbury(['’]?s)?|asda|morrisons|aldi|lidl|co-?op(erative)?|waitrose|m\s*&\s*s|marks\s*(&|and)\s*spencer|iceland)\b/i;
+
+// Small independents are often tagged as supermarkets in OpenStreetMap. Only
+// count shops that are branded or whose name is a major chain. This applies
+// to counts and scoring as well as the closest places shown.
+const isSupermarket = (el) =>
+  el.tags.shop === "supermarket" &&
+  Boolean(
+    el.tags.brand ||
+      el.tags["brand:wikidata"] ||
+      MAJOR_CHAINS.test(el.tags.name ?? ""),
+  );
 const isGym = (el) =>
   ["fitness_centre", "sports_centre"].includes(el.tags.leisure);
 const isSchool = (el) => ["school", "kindergarten"].includes(el.tags.amenity);
 
+// The name to show, falling back to the brand. Places with neither are kept
+// for counts and scoring but are never shown (see `nearbyPlaces`).
 const brandedName = (el) => ({ name: el.tags.name ?? el.tags.brand ?? "" });
 const schoolDetails = (el) => ({
-  name: el.tags.name ?? el.tags["addr:housename"],
+  name: el.tags.name ?? el.tags.brand ?? el.tags["addr:housename"] ?? "",
   types: schoolTypes(el.tags),
 });
 
@@ -100,17 +116,17 @@ export async function OverpassAPI(latitude, longitude) {
     (el) => ({ name: el.tags.name ?? "" }),
   );
 
-  // Which categories need the wider search for their nearest places. Skipped
-  // in development, where the data is a fixed sample.
+  // Which categories need the wider search for their nearest places. Only
+  // places with a name can be shown, so only those count here. Skipped in
+  // development, where the data is a fixed sample.
+  const fewNamed = (list) => list.filter(isNamed).length < PLACES_SHOWN;
   const needsWidening = {
-    supermarkets: !inDev && supermarketData.length < PLACES_SHOWN,
-    gyms: !inDev && gymData.length < PLACES_SHOWN,
+    supermarkets: !inDev && fewNamed(supermarketData),
+    gyms: !inDev && fewNamed(gymData),
     schools:
       !inDev &&
-      SCHOOL_TYPE_IDS.some(
-        (type) =>
-          schoolData.filter((s) => isSchoolOfType(s, type)).length <
-          PLACES_SHOWN,
+      SCHOOL_TYPE_IDS.some((type) =>
+        fewNamed(schoolData.filter((s) => isSchoolOfType(s, type))),
       ),
   };
 

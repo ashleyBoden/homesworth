@@ -16,9 +16,14 @@ function AmenityTile({ name, category, places, nearby, failed }) {
     <div className={styles.tile} aria-busy={shown.searching || undefined}>
       <div className={styles.tileHeader}>
         <h3 className={styles.tileName}>{name}</h3>
-        <span className={`${card.bigNumber} ${styles.count}`}>
-          {failed ? "–" : (places?.length ?? 0)}
-        </span>
+        {/* A big "0" would contradict closest places further out, so say it. */}
+        {!failed && !places?.length ? (
+          <span className={styles.noneNearby}>None within 1 km</span>
+        ) : (
+          <span className={`${card.bigNumber} ${styles.count}`}>
+            {failed ? "–" : places.length}
+          </span>
+        )}
       </div>
       {failed ? (
         <p className={styles.message}>Couldn't load {name.toLowerCase()}</p>
@@ -35,7 +40,7 @@ function AmenityTile({ name, category, places, nearby, failed }) {
         <>
           <ul className={styles.list}>
             {nearest.map((place, i) => {
-              const placeName = place.name || "Unnamed";
+              const placeName = place.name;
               return (
                 <li key={SLOTS[i]} className={styles.row}>
                   <div className={styles.rowText}>

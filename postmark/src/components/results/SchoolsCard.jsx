@@ -118,7 +118,7 @@ export default function SchoolsCard({
             <PlaceTile
               key={SLOTS[i]}
               label={SLOTS[i]}
-              name={school.name || "Unnamed school"}
+              name={school.name}
               detail={convertKmToMetres(school.distance, true)}
             />
           ))

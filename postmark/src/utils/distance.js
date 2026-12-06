@@ -48,9 +48,7 @@ export function convertKmToMetres(distance, includeText) {
     return `${roundedDistance} metres`;
   }
 
-  var output = includeText
-    ? `${Math.round(Number.parseFloat(distance).toFixed(2))} km`
-    : Math.round(Number.parseFloat(distance).toFixed(2));
-
-  return output;
+  // One decimal place from 1 km up, so nearby places can be told apart.
+  const km = (Math.round(Number.parseFloat(distance) * 10) / 10).toFixed(1);
+  return includeText ? `${km} km` : km;
 }
