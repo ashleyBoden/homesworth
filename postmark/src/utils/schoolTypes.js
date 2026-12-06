@@ -40,3 +40,9 @@ export function schoolTypes(tags = {}) {
 
   return [...types];
 }
+
+// Whether a school counts as `type` ("primary", "secondary" or "nursery"). A
+// school whose type couldn't be worked out counts towards every type.
+export function isSchoolOfType(school, type) {
+  return !school.types?.length || school.types.includes(type);
+}

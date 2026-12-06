@@ -32,6 +32,13 @@
   font-size: 32px;
 }
 
+/* Takes the place of a count of 0. */
+.noneNearby {
+  font-size: 13px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
 /* Rows spread out to fill the tile height. */
 .list {
   flex: 1;
