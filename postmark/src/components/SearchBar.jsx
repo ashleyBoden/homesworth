@@ -73,7 +73,16 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
   };
 
   const handleChange = (e) => {
-    setQuery(e.target.value);
+    const input = e.target;
+    const upper = input.value.toUpperCase();
+    if (upper !== input.value) {
+      // Update the DOM value ourselves so the caret stays put when editing
+      // mid-string (React would otherwise move it to the end).
+      const { selectionStart, selectionEnd } = input;
+      input.value = upper;
+      input.setSelectionRange(selectionStart, selectionEnd);
+    }
+    setQuery(upper);
     setClosed(false);
     setActive(-1);
   };

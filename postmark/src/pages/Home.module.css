@@ -1,6 +1,9 @@
-.page {
-  min-height: calc(100vh - 84px);
-  background: radial-gradient(700px 360px at 50% 0%, rgba(236, 72, 153, 0.12), transparent 70%);
+/* The glow sits at the top of the window, behind the nav, so it goes on the
+   body, and only while the Home page is mounted. */
+:global(body):has(.page) {
+  background:
+    radial-gradient(700px 360px at 50% 0%, rgba(236, 72, 153, 0.12), transparent 70%),
+    var(--page);
 }
 
 .main {
