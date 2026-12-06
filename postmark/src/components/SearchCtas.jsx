@@ -6,7 +6,10 @@ import styles from "./SearchCtas.module.css";
 
 // The "Set your criteria" / "Search with defaults" pair. Choosing to search
 // with defaults swaps the buttons for the animated search bar.
-export default function SearchCtas({ hint = "Using default weightings" }) {
+export default function SearchCtas({
+  hint = "Using default weightings",
+  onSearchWithDefaults,
+}) {
   const [searching, setSearching] = useState(false);
   const defaultsButton = useRef(null);
   const hasSearched = useRef(false);
@@ -49,7 +52,10 @@ export default function SearchCtas({ hint = "Using default weightings" }) {
           ref={defaultsButton}
           type="button"
           className={styles.secondary}
-          onClick={() => setSearching(true)}
+          onClick={() => {
+            onSearchWithDefaults?.();
+            setSearching(true);
+          }}
         >
           Search with defaults
         </button>

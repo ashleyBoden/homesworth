@@ -8,7 +8,10 @@ export function overpassQuery(latitude, longitude) {
         nwr["leisure"="sports_centre"](around:1000, ${latitude}, ${longitude});
     )->.gyms;
 
-    nwr["amenity"="school"](around:1000, ${latitude}, ${longitude})->.schools;
+    (
+        nwr["amenity"="school"](around:1000, ${latitude}, ${longitude});
+        nwr["amenity"="kindergarten"](around:1000, ${latitude}, ${longitude});
+    )->.schools;
 
     (
         nwr["railway"="station"](around:3000,${latitude},${longitude});
