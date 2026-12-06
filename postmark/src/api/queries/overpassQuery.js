@@ -30,3 +30,31 @@ export function overpassQuery(latitude, longitude) {
 
   return query;
 }
+
+// The same filters as `overpassQuery`, for the categories that can be widened.
+const NEARBY_FILTERS = {
+  supermarkets: ['["shop"="supermarket"]'],
+  gyms: ['["leisure"="fitness_centre"]', '["leisure"="sports_centre"]'],
+  schools: ['["amenity"="school"]', '["amenity"="kindergarten"]'],
+};
+
+// A wider search for only the categories in `needs` ({ supermarkets, gyms,
+// schools } → boolean), used to find the nearest places when there are
+// fewer than two within 1 km.
+export function nearbyQuery(latitude, longitude, needs, radiusMetres) {
+  const statements = Object.keys(NEARBY_FILTERS)
+    .filter((category) => needs[category])
+    .flatMap((category) => NEARBY_FILTERS[category])
+    .map(
+      (filter) =>
+        `nwr${filter}(around:${radiusMetres}, ${latitude}, ${longitude});`,
+    );
+
+  return `
+    [out:json][timeout:25];
+    (
+        ${statements.join("\n        ")}
+    );
+    out tags center;
+    `;
+}

@@ -1,8 +1,11 @@
 import { CATEGORIES } from "../constants/criteria";
+import { isSchoolOfType } from "./schoolTypes";
 
 const clamp10 = (n) => Math.min(10, Math.max(0, n));
 
-// Stops and stations are searched within 3 km; amenities and schools within 1 km.
+// Stops and stations are searched within 3 km. Amenities and schools are
+// scored on what's within 1 km only; the wider search used to show the
+// nearest places when there are few nearby never reaches the score.
 const TRANSPORT_RADIUS_KM = 3;
 const AMENITY_RADIUS_KM = 1;
 
@@ -83,7 +86,7 @@ function schoolsScore(overpass, types) {
   return average(
     enabledTypes(types).map((id) =>
       proximityScore(
-        schools.filter((s) => !s.types?.length || s.types.includes(id)),
+        schools.filter((s) => isSchoolOfType(s, id)),
         SCHOOL_CAP,
       ),
     ),

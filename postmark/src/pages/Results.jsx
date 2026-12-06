@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom";
 import styles from "./Results.module.css";
 import { useEffect, useMemo, useState } from "react";
 import { calculateScores } from "../utils/scoring";
-import { OverpassAPI } from "../api/OverpassAPI";
+import { OverpassAPI, OverpassNearbyAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
 import { getLast5Years, housePriceData } from "../utils/prices";
 import { formatPostcode } from "../utils/formatting";
@@ -135,6 +135,46 @@ export default function Results({ criteria, setCriteria }) {
     fetchAll();
   }, [postcode]);
 
+  // When there are fewer than two of a place type within 1 km, search up to
+  // 5 km for the nearest ones. The page doesn't wait for this: the affected
+  // cards show the 1 km results meanwhile and update when it arrives.
+  const needsWidening = overpassData?.needsWidening;
+  const wideningNeeded =
+    !overpassApiFailed &&
+    needsWidening != null &&
+    Object.values(needsWidening).some(Boolean);
+  const [nearbyResult, setNearbyResult] = useState(null);
+
+  useEffect(() => {
+    if (!wideningNeeded) return;
+    const { latitude, longitude } = locationData.result;
+    let ignore = false;
+    OverpassNearbyAPI(latitude, longitude, needsWidening).then(
+      (lists) => {
+        if (!ignore)
+          setNearbyResult({ for: overpassData, status: "done", lists });
+      },
+      (err) => {
+        console.error("Overpass nearby search error: ", err);
+        if (!ignore) setNearbyResult({ for: overpassData, status: "failed" });
+      },
+    );
+    return () => {
+      ignore = true;
+    };
+  }, [wideningNeeded, overpassData, needsWidening, locationData]);
+
+  // A result left over from a previous postcode doesn't count.
+  const nearby = !wideningNeeded
+    ? null
+    : nearbyResult?.for === overpassData
+      ? {
+          status: nearbyResult.status,
+          widened: needsWidening,
+          ...nearbyResult.lists,
+        }
+      : { status: "loading", widened: needsWidening };
+
   const country = locationData?.result?.country;
 
   const scores = calculateScores(
@@ -240,11 +280,13 @@ export default function Results({ criteria, setCriteria }) {
             <SchoolsCard
               className={styles.span4}
               schools={overpassData?.schoolData}
+              nearby={nearby}
               failed={overpassApiFailed}
             />
             <AmenitiesCard
               className={styles.span6}
               overpass={overpassData}
+              nearby={nearby}
               failed={overpassApiFailed}
             />
             <CrimeCard

@@ -75,3 +75,8 @@
   grid-column: 1 / -1;
   margin-top: 0;
 }
+
+/* A single school fills the panel on its own. */
+.panel.single {
+  grid-template-columns: 1fr;
+}

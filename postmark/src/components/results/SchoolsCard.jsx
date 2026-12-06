@@ -1,14 +1,29 @@
 import { useId, useRef, useState } from "react";
 import { CATEGORIES } from "../../constants/criteria";
 import { convertKmToMetres, findNearestPlaces } from "../../utils/distance";
+import { NEARBY_RADIUS_KM, nearbyPlaces } from "../../utils/nearby";
+import { isSchoolOfType } from "../../utils/schoolTypes";
 import PlaceTile from "./PlaceTile";
 import card from "./ResultCard.module.css";
 import styles from "./SchoolsCard.module.css";
 
 const SCHOOL_TYPES = CATEGORIES.find((c) => c.id === "schools").types;
 const SLOTS = ["Closest", "Second closest"];
+const SEARCHING = `Searching up to ${NEARBY_RADIUS_KM} km…`;
+const PLURALS = {
+  primary: "primary schools",
+  secondary: "secondary schools",
+  nursery: "nurseries",
+};
 
-export default function SchoolsCard({ schools, failed, className = "" }) {
+// `schools` are those within 1 km. The closest come from the wider search
+// (`nearby`) when there was one.
+export default function SchoolsCard({
+  schools,
+  nearby,
+  failed,
+  className = "",
+}) {
   const [tab, setTab] = useState(0);
   const tabRefs = useRef([]);
   const baseId = useId();
@@ -37,10 +52,12 @@ export default function SchoolsCard({ schools, failed, className = "" }) {
   // Same rule as scoring: a school whose type couldn't be worked out counts
   // towards every type.
   const type = SCHOOL_TYPES[tab].id;
-  const nearest = findNearestPlaces(
-    (schools ?? []).filter((s) => !s.types?.length || s.types.includes(type)),
-    2,
-  );
+  const ofType = (list) => list.filter((s) => isSchoolOfType(s, type));
+  const shown = nearbyPlaces(schools, nearby, "schools");
+  const nearest = findNearestPlaces(ofType(shown.places), SLOTS.length);
+  // Only tabs that had too few within 1 km are waiting on the wider search.
+  const searching =
+    shown.searching && ofType(schools ?? []).length < SLOTS.length;
 
   return (
     <section
@@ -82,27 +99,36 @@ export default function SchoolsCard({ schools, failed, className = "" }) {
         role="tabpanel"
         id={panelId}
         aria-labelledby={tabId(tab)}
-        className={styles.panel}
+        aria-busy={searching || undefined}
+        className={`${styles.panel} ${nearest.length === 1 ? styles.single : ""}`}
       >
         {failed ? (
           <p className={card.unavailable}>Couldn't load schools</p>
         ) : nearest.length === 0 ? (
-          <p className={card.unavailable}>None found within 1 km</p>
+          <p
+            className={card.unavailable}
+            role={searching ? "status" : undefined}
+          >
+            {searching
+              ? SEARCHING
+              : `No ${PLURALS[type]} within ${shown.radiusKm} km`}
+          </p>
         ) : (
-          SLOTS.map((label, i) => (
+          nearest.map((school, i) => (
             <PlaceTile
-              key={label}
-              label={label}
-              name={nearest[i] ? nearest[i].name || "Unnamed school" : "—"}
-              detail={
-                nearest[i]
-                  ? convertKmToMetres(nearest[i].distance, true)
-                  : "None within 1 km"
-              }
+              key={SLOTS[i]}
+              label={SLOTS[i]}
+              name={school.name || "Unnamed school"}
+              detail={convertKmToMetres(school.distance, true)}
             />
           ))
         )}
       </div>
+      {searching && nearest.length > 0 && (
+        <p className={card.searching} role="status">
+          {SEARCHING}
+        </p>
+      )}
     </section>
   );
 }
