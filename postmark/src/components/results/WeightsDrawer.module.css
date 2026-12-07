@@ -90,27 +90,27 @@
   white-space: nowrap;
 }
 
-.sliders {
+.levels {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.slider {
-  padding: 14px 18px 4px;
+.category {
+  padding: 14px 18px 2px;
   border-radius: 16px;
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
 }
 
-.sliderHeader {
+.categoryHeader {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
 }
 
-.sliderName {
+.categoryName {
   font-weight: 600;
 }
 

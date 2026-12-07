@@ -1,9 +1,10 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
-import WeightSlider from "./WeightSlider";
+import LevelBar from "./LevelBar";
+import { LEVELS } from "../constants/criteria";
 import styles from "./CategoryCard.module.css";
 
-// One criteria category: icon, name, description and its weight slider.
+// One criteria category: icon, name, description and its level bar.
 // Categories with sub-types (Amenities, Schools) get a collapsible list of
 // switches to choose which types count.
 export default function CategoryCard({
@@ -16,7 +17,7 @@ export default function CategoryCard({
   onToggleTypesOpen,
 }) {
   const baseId = useId();
-  const sliderId = `${baseId}-weight`;
+  const nameId = `${baseId}-name`;
   const typesId = `${baseId}-types`;
   const { name, description, Icon } = category;
   const subTypes = category.types ?? [];
@@ -31,13 +32,25 @@ export default function CategoryCard({
           </span>
           <div className={styles.text}>
             <h2 className={styles.name}>
-              <label htmlFor={sliderId}>{name}</label>
+              <span id={nameId}>{name}</span>
+              {/* Mobile hides the names under the bar, so show the chosen one here. */}
+              <span
+                aria-hidden="true"
+                className={`${styles.levelName} ${weight === 0 ? styles.levelOff : ""}`}
+              >
+                {LEVELS[weight]}
+              </span>
             </h2>
             <p className={styles.description}>{description}</p>
           </div>
         </div>
-        <div className={styles.slider}>
-          <WeightSlider id={sliderId} value={weight} onChange={onWeightChange} />
+        <div className={styles.levels}>
+          <LevelBar
+            value={weight}
+            onChange={onWeightChange}
+            labelledBy={nameId}
+            showLabels
+          />
         </div>
       </div>
 

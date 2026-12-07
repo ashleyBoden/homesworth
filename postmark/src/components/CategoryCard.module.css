@@ -37,9 +37,26 @@
 }
 
 .name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
+}
+
+/* Only shown on mobile, where the bar has no labels underneath. */
+.levelName {
+  display: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.levelOff {
+  color: var(--text-subtle);
 }
 
 .description {
@@ -49,15 +66,15 @@
   line-height: 1.45;
 }
 
-.slider {
+.levels {
   flex: 1 1 280px;
   display: flex;
   align-items: center;
 }
 
 .more {
-  margin-top: 14px;
-  min-height: 32px;
+  margin-top: 8px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -133,6 +150,12 @@
 
 .trackOn .knob {
   transform: translateX(16px);
+}
+
+@media (max-width: 900px) {
+  .levelName {
+    display: inline;
+  }
 }
 
 @media (max-width: 520px) {
