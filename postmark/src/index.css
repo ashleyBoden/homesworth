@@ -31,6 +31,9 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  /* Set by useKeepAboveKeyboard while the on-screen keyboard is open, so
+     short pages have room to scroll the search bar up above it. */
+  padding-bottom: var(--keyboard-inset, 0px);
 }
 
 h1,
