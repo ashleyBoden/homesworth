@@ -1,8 +1,8 @@
 # Homesworth mobile pass — design handover
 
-Builds on `docs/design/DESIGN.md` (same tokens, fonts, colours and accessibility rules). The four files in this folder are the mobile designs at 390px wide. Read them the same way as the desktop files: reference for exact values and behaviour, not code to paste in.
+Builds on `docs/design/desktop/DESIGN.md` (same tokens, fonts, colours and accessibility rules). The four files in this folder are the mobile designs at 390px wide. Read them the same way as the desktop files: reference for exact values and behaviour, not code to paste in.
 
-Work on a `redesign-mobile` branch off `main`. Each step below is its own branch and PR **into `redesign-mobile`**. Merge `redesign-mobile` into `main` once every page is done.
+Work on a `mobile-redesign` branch off `main`. Each step below is its own branch and PR **into `mobile-redesign`**. Merge `mobile-redesign` into `main` once every page is done.
 
 ## Breakpoint
 
@@ -67,6 +67,7 @@ The slider is replaced everywhere by a **tap-to-set level bar**: five segments (
 ## Testing
 
 Add Playwright (dev dependency) with a script that, for every page at **375×667** and **390×844**:
+
 - saves screenshots,
 - fails if the page scrolls horizontally,
 - fails if any button or link is smaller than 44px,
