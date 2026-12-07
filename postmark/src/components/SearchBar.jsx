@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { getPostcodeSuggestions } from "../api/postcodeAPI";
+import useKeepAboveKeyboard from "../hooks/useKeepAboveKeyboard";
 import styles from "./SearchBar.module.css";
 
 const MAX_SUGGESTIONS = 3;
@@ -35,6 +36,10 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
   const [suggestions, setSuggestions] = useState([]);
   const [active, setActive] = useState(-1);
   const [closed, setClosed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const formRef = useRef(null);
+  const barRef = useRef(null);
+  const inputRef = useRef(null);
 
   const trimmed = query.trim();
 
@@ -65,6 +70,20 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
       : [];
   const open = visible.length > 0;
   const activeIndex = open && active < visible.length ? active : -1;
+
+  // Keep the bar and its suggestions just above the on-screen keyboard.
+  useKeepAboveKeyboard(barRef, { active: focused, deps: [visible.length] });
+
+  // Tapping anywhere outside the search dismisses the keyboard (iOS doesn't
+  // always do this itself). The search bar stays open.
+  useEffect(() => {
+    if (!focused) return undefined;
+    const onPointerDown = (e) => {
+      if (!formRef.current?.contains(e.target)) inputRef.current?.blur();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [focused]);
 
   const pick = (postcode) => {
     setQuery(postcode);
@@ -113,21 +132,27 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
       <label htmlFor={inputId} className={styles.srOnly}>
         Postcode
       </label>
-      <div className={styles.bar}>
+      <div ref={barRef} className={styles.bar}>
         <div className={styles.row}>
           <input
+            ref={inputRef}
             id={inputId}
             className={styles.input}
             value={query}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            onBlur={() => setClosed(true)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
+              setClosed(true);
+            }}
             autoFocus={autoFocus}
             autoComplete="off"
+            enterKeyHint="search"
             spellCheck={false}
             role="combobox"
             aria-expanded={open}

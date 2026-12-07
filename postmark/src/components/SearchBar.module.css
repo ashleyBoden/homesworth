@@ -163,12 +163,38 @@
   to { background-position: -60% 0, 0 0; }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 900px) {
+  .bar {
+    border-radius: 30px;
+  }
+
+  .row {
+    gap: 6px;
+    padding: 6px 6px 6px 16px;
+  }
+
   .input {
-    padding: 0 12px;
+    padding: 10px 0;
+    font-size: 16px; /* 16px stops iOS zooming in on focus */
   }
 
   .go {
+    min-height: 44px;
     padding: 0 18px;
+    font-size: 15px;
+  }
+
+  .drop {
+    padding: 6px;
+  }
+
+  .option {
+    min-height: 48px;
+    padding: 0 12px;
+  }
+
+  /* No arrow keys on a phone. */
+  .keys {
+    display: none;
   }
 }

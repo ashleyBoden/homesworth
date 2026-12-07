@@ -110,8 +110,36 @@
   to { opacity: 1; transform: none; }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .ctas {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .hint {
+    font-size: 13px;
+  }
+
+  /* An inline link-style button would only be ~20px tall: give it a full
+     44px tap target without changing how the line looks. */
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    vertical-align: middle;
+    font-size: 13px;
+  }
+}
+
+/* Too narrow for one line (e.g. iPhone SE): put the link on its own line
+   rather than leave the separator dangling. */
+@media (max-width: 380px) {
+  .sep {
+    display: none;
+  }
+
+  .back {
+    display: flex;
+    margin: 0 auto;
   }
 }
