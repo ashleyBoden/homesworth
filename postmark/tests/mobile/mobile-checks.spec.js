@@ -193,11 +193,21 @@ test.describe("results – layout", () => {
 // Suggestions are mocked so the layout is the same on every run.
 
 const SUGGESTIONS = ["NG6 8JA", "NG6 8JB", "NG6 8JD"];
+const FULL_POSTCODE = "NG6 8JA"; // a complete postcode: the list goes away
+const UNKNOWN_POSTCODE = "ZZ9 9ZZ"; // postcodes.io answers `result: null`
+
+// Answers like postcodes.io: the postcodes that start with the query.
+async function mockSuggestions(page) {
+  const norm = (s) => s.toUpperCase().replace(/\s/g, "");
+  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) => {
+    const query = decodeURIComponent(new URL(route.request().url()).pathname.split("/")[2]);
+    const result = SUGGESTIONS.filter((p) => norm(p).startsWith(norm(query)));
+    return route.fulfill({ json: { status: 200, result: result.length ? result : null } });
+  });
+}
 
 async function openHomeSearch(page) {
-  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) =>
-    route.fulfill({ json: { status: 200, result: SUGGESTIONS } })
-  );
+  await mockSuggestions(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Search with defaults" }).tap();
   const input = page.getByRole("combobox", { name: "Postcode" });
@@ -205,6 +215,14 @@ async function openHomeSearch(page) {
   // The history entry is pushed in a router transition, just after the tap.
   await expect.poll(() => page.evaluate(() => history.state?.usr?.searchOpen)).toBe(true);
   return input;
+}
+
+// Roughly the on-screen keyboard (with its suggestion strip) for each size.
+function keyboardHeight(page) {
+  const { width, height } = page.viewportSize();
+  if (height < 700) return 260; // iPhone SE
+  if (width >= 400) return 300; // Android (Pixel 7 class)
+  return 336; // iPhone 12–15
 }
 
 // Headless browsers have no on-screen keyboard, so fake one the way a phone
@@ -218,26 +236,43 @@ async function showKeyboard(page, keyboardHeight) {
   }, keyboardHeight);
 }
 
-// Where the search card (bar + suggestions) is, relative to the visible area.
-async function barPosition(page) {
-  // The hook aligns on the next animation frame.
+// Wait for the debounced suggestions request to answer, then a couple of frames.
+async function settle(page) {
+  await page.waitForTimeout(500);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+// Where the search block (bar + suggestions + the "Using default weightings"
+// line) is, relative to the visible area.
+async function blockPosition(page) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   return page.evaluate(() => {
     const vv = window.visualViewport;
-    // The card that holds the input and the suggestions.
-    const bar = document.querySelector("[role=combobox]").closest("form > div");
-    const r = bar.getBoundingClientRect();
+    const block = document.querySelector("[role=combobox]").closest("form").parentElement;
+    const r = block.getBoundingClientRect();
     return {
       top: r.top,
       bottom: r.bottom,
       docBottom: r.bottom + window.scrollY,
       visibleBottom: vv.height,
       scrollY: window.scrollY,
+      inset: document.documentElement.style.getPropertyValue("--keyboard-inset"),
     };
   });
 }
 
 const GAP = 12; // gap the hook leaves above the keyboard
+
+// Never covered by the keyboard, never cut off at the top, and scrolled only
+// as far as needed (so it lands in the same place every time: no jumping).
+async function expectAligned(page, label) {
+  const pos = await blockPosition(page);
+  expect(pos.bottom, `${label}: bottom is hidden behind the keyboard`).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
+  expect(pos.top, `${label}: top is scrolled off screen`).toBeGreaterThanOrEqual(0);
+  const needed = Math.max(0, pos.docBottom + GAP - pos.visibleBottom);
+  expect(Math.abs(pos.scrollY - needed), `${label}: scrolled ${pos.scrollY}px, needed ${needed}px`).toBeLessThanOrEqual(1);
+  return pos;
+}
 
 test.describe("home – search", () => {
   test("search open: screenshot and checks", async ({ page }, testInfo) => {
@@ -248,34 +283,85 @@ test.describe("home – search", () => {
     await checkPage(page, testInfo, "home-search");
   });
 
-  test("bar and suggestions sit just above the keyboard", async ({ page }, testInfo) => {
+  test("search bar and hint sit just above the keyboard in every state", async ({ page }, testInfo) => {
     const input = await openHomeSearch(page);
-    const viewportHeight = page.viewportSize().height;
-    // Roughly an iPhone keyboard with the suggestion strip.
-    const keyboard = viewportHeight < 700 ? 260 : 336;
-    await showKeyboard(page, keyboard);
+    await showKeyboard(page, keyboardHeight(page));
+    const options = page.getByRole("option");
 
-    const expectAligned = (pos, label) => {
-      // Never covered by the keyboard and never cut off at the top…
-      expect(pos.bottom, `${label}: bottom is hidden behind the keyboard`).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
-      expect(pos.top, `${label}: top is scrolled off screen`).toBeGreaterThanOrEqual(0);
-      // …and scrolled only as far as needed.
-      const needed = Math.max(0, pos.docBottom + GAP - pos.visibleBottom);
-      expect(Math.abs(pos.scrollY - needed), `${label}: scrolled ${pos.scrollY}px, needed ${needed}px`).toBeLessThanOrEqual(1);
-    };
+    await expectAligned(page, "empty");
 
-    expectAligned(await barPosition(page), "bar only");
+    await input.fill("N");
+    await settle(page);
+    await expectAligned(page, "typing, too short for suggestions");
 
     await input.fill("NG6");
-    await expect(page.getByRole("option")).toHaveCount(3);
-    const withSuggestions = await barPosition(page);
-    expectAligned(withSuggestions, "with suggestions");
+    await expect(options).toHaveCount(3);
+    const withSuggestions = await expectAligned(page, "suggestions showing");
     // The suggestions are the tallest case, so this one must actually scroll.
     expect(withSuggestions.scrollY).toBeGreaterThan(0);
 
     const shot = join(testInfo.project.outputDir, "mobile-screens", testInfo.project.name, "home-search-keyboard.png");
     await page.screenshot({ path: shot });
     await testInfo.attach("home-search-keyboard screenshot", { path: shot, contentType: "image/png" });
+
+    await input.fill(FULL_POSTCODE);
+    await expect(options).toHaveCount(0);
+    await expectAligned(page, "complete postcode, no suggestions");
+
+    await input.press("Backspace");
+    await expect(options).toHaveCount(3);
+    await expectAligned(page, "after deleting a character");
+
+    await input.fill(UNKNOWN_POSTCODE);
+    await settle(page);
+    await expect(options).toHaveCount(0);
+    await expectAligned(page, "unknown postcode, no suggestions");
+
+    await input.fill("NG6");
+    await expect(options).toHaveCount(3);
+    await options.first().tap();
+    await expect(input).toHaveValue(FULL_POSTCODE);
+    await expect(input).toBeFocused();
+    await expect(options).toHaveCount(0);
+    await expectAligned(page, "after picking a suggestion");
+  });
+
+  // On a phone the browser moves the page by itself too: it clamps the scroll
+  // position when the page gets shorter (the suggestions going away) and iOS
+  // scrolls to keep the caret in view. The bar must be put back each time.
+  test("search bar is put back when the browser scrolls the page itself", async ({ page }) => {
+    const input = await openHomeSearch(page);
+    await showKeyboard(page, keyboardHeight(page));
+    await input.fill("NG6");
+    await expect(page.getByRole("option")).toHaveCount(3);
+    await input.fill(FULL_POSTCODE);
+    await expect(page.getByRole("option")).toHaveCount(0);
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expectAligned(page, "after the browser scrolled to the top");
+
+    await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
+    await expectAligned(page, "after the browser over-scrolled");
+  });
+
+  // iOS can pan the visual viewport down inside the layout viewport
+  // (offsetTop > 0). That is not the keyboard getting smaller, so the room
+  // kept below the page for scrolling must stay.
+  test("panning the visual viewport keeps the room for the keyboard", async ({ page }) => {
+    const input = await openHomeSearch(page);
+    const kb = keyboardHeight(page);
+    await showKeyboard(page, kb);
+    await input.fill(FULL_POSTCODE);
+    await settle(page);
+    expect((await blockPosition(page)).inset).toBe(`${kb}px`);
+
+    await page.evaluate((kb) => {
+      const vv = window.visualViewport;
+      Object.defineProperty(vv, "offsetTop", { configurable: true, get: () => kb });
+      vv.dispatchEvent(new Event("scroll"));
+      vv.dispatchEvent(new Event("resize"));
+    }, kb);
+    expect((await blockPosition(page)).inset, "keyboard room was dropped while panned").toBe(`${kb}px`);
   });
 
   test("tapping elsewhere dismisses the keyboard but keeps the search bar", async ({ page }) => {
@@ -310,9 +396,7 @@ test.describe("home – search", () => {
 // ── Criteria: bottom bar, summary panel, search ─────────────────────────────
 
 async function openCriteria(page) {
-  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) =>
-    route.fulfill({ json: { status: 200, result: SUGGESTIONS } })
-  );
+  await mockSuggestions(page);
   await page.goto("/criteria");
   await expect(page.locator("h1", { hasText: "Set your criteria" })).toBeVisible();
 }
@@ -395,8 +479,7 @@ test.describe("criteria – mobile", () => {
     const input = await openCriteriaSearch(page);
     await expect(summaryButton(page)).toHaveCount(0); // the bar makes way
 
-    const viewportHeight = page.viewportSize().height;
-    await showKeyboard(page, viewportHeight < 700 ? 260 : 336);
+    await showKeyboard(page, keyboardHeight(page));
     await input.fill("NG6");
     await expect(page.getByRole("option")).toHaveCount(3);
 
@@ -421,6 +504,48 @@ test.describe("criteria – mobile", () => {
     const shot = join(testInfo.project.outputDir, "mobile-screens", testInfo.project.name, "criteria-search-keyboard.png");
     await page.screenshot({ path: shot });
     await testInfo.attach("criteria-search-keyboard screenshot", { path: shot, contentType: "image/png" });
+  });
+
+  test("search: stays just above the keyboard in every state", async ({ page }) => {
+    await openCriteria(page);
+    const input = await openCriteriaSearch(page);
+    await showKeyboard(page, keyboardHeight(page));
+    const options = page.getByRole("option");
+
+    const expectAboveKeyboard = async (label) => {
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const pos = await page.evaluate(() => {
+        const card = document.querySelector("[role=combobox]").closest("form > div");
+        const layer = card.closest("form").parentElement;
+        return {
+          cardTop: card.getBoundingClientRect().top,
+          layerBottom: layer.getBoundingClientRect().bottom,
+          visibleBottom: window.visualViewport.height,
+        };
+      });
+      expect(pos.cardTop, `${label}: top is off screen`).toBeGreaterThanOrEqual(0);
+      expect(pos.layerBottom, `${label}: hidden behind the keyboard`).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
+      expect(pos.visibleBottom - pos.layerBottom, `${label}: not next to the keyboard`).toBeLessThanOrEqual(GAP + 1);
+    };
+
+    await expectAboveKeyboard("empty");
+    await input.fill("NG6");
+    await expect(options).toHaveCount(3);
+    await expectAboveKeyboard("suggestions showing");
+    await input.fill(FULL_POSTCODE);
+    await expect(options).toHaveCount(0);
+    await expectAboveKeyboard("complete postcode, no suggestions");
+    await input.press("Backspace");
+    await expect(options).toHaveCount(3);
+    await expectAboveKeyboard("after deleting a character");
+    await input.fill(UNKNOWN_POSTCODE);
+    await settle(page);
+    await expectAboveKeyboard("unknown postcode, no suggestions");
+    await input.fill("NG6");
+    await expect(options).toHaveCount(3);
+    await options.first().tap();
+    await expect(input).toHaveValue(FULL_POSTCODE);
+    await expectAboveKeyboard("after picking a suggestion");
   });
 
   test("search: tapping outside closes it and keeps the text", async ({ page }) => {

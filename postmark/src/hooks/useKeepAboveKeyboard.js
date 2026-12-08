@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect } from "react";
 
 // Gap between the bottom of the target and the top of the keyboard.
 const GAP_BELOW = 12;
@@ -10,22 +10,21 @@ const GAP_ABOVE = 8;
 // target sits just above the keyboard. Uses the visualViewport API for the
 // real visible height rather than guessing a keyboard height.
 //
-// Pass `deps` that change the target's size (e.g. the number of suggestions)
-// so it is re-aligned when it grows or shrinks.
-export default function useKeepAboveKeyboard(targetRef, { active, deps = [] }) {
-  const alignRef = useRef(() => {});
-
+// Re-aligns whenever anything could have moved the target:
+//  - the visible area changes size or scrolls (keyboard opening, iOS panning
+//    the visual viewport, the browser clamping or revealing the caret),
+//  - the target or the page changes height (suggestions appearing or going).
+export default function useKeepAboveKeyboard(targetRef, { active }) {
   useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement;
-    if (!active || !vv) return undefined;
+    const el = targetRef.current;
+    if (!active || !vv || !el) return undefined;
 
     const align = () => {
-      const el = targetRef.current;
-      if (!el) return;
-
-      // The layout viewport doesn't shrink for the keyboard; the visual one does.
-      const keyboard = Math.max(0, root.clientHeight - vv.height - vv.offsetTop);
+      // The layout viewport doesn't shrink for the keyboard; the visual one
+      // does. Panning (offsetTop) is not the keyboard, so leave it out.
+      const keyboard = Math.max(0, root.clientHeight - vv.height);
       const zoomed = Math.abs(vv.scale - 1) > 0.01;
       if (keyboard < 1 || zoomed) {
         root.style.removeProperty("--keyboard-inset");
@@ -33,8 +32,12 @@ export default function useKeepAboveKeyboard(targetRef, { active, deps = [] }) {
       }
 
       // Give short pages enough room to scroll.
-      root.style.setProperty("--keyboard-inset", `${Math.round(keyboard)}px`);
+      const inset = `${Math.round(keyboard)}px`;
+      if (root.style.getPropertyValue("--keyboard-inset") !== inset) {
+        root.style.setProperty("--keyboard-inset", inset);
+      }
 
+      // Measuring forces layout, so the padding above is already applied.
       const rect = el.getBoundingClientRect();
       const top = rect.top + window.scrollY;
       const bottom = rect.bottom + window.scrollY;
@@ -48,32 +51,29 @@ export default function useKeepAboveKeyboard(targetRef, { active, deps = [] }) {
         Math.min(bottom + GAP_BELOW - vv.height, top - GAP_ABOVE),
       );
       const delta = wanted - vv.pageTop;
+      // Our own scroll fires "scroll" again, which then finds nothing to do.
       if (Math.abs(delta) >= 1) window.scrollBy({ top: delta, behavior: "instant" });
     };
 
-    alignRef.current = align;
-    // Wait a frame so the padding above has been applied before scrolling.
-    let frame = 0;
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(align);
-    };
+    vv.addEventListener("resize", align);
+    vv.addEventListener("scroll", align);
+    // Scrolling the layout viewport doesn't always fire the visual viewport's
+    // "scroll" (e.g. the browser clamping when the page gets shorter).
+    window.addEventListener("scroll", align);
+    // Runs before paint, so a change in height never shows in the wrong place.
+    const observer = new ResizeObserver(align);
+    observer.observe(el);
+    observer.observe(document.body);
 
-    vv.addEventListener("resize", schedule);
-    // Re-measure if the keyboard is already up (e.g. moving between inputs).
-    schedule();
+    // Also aligns straight away, e.g. when the keyboard is already up.
+    align();
 
     return () => {
-      cancelAnimationFrame(frame);
-      vv.removeEventListener("resize", schedule);
-      alignRef.current = () => {};
+      vv.removeEventListener("resize", align);
+      vv.removeEventListener("scroll", align);
+      window.removeEventListener("scroll", align);
+      observer.disconnect();
       root.style.removeProperty("--keyboard-inset");
     };
   }, [active, targetRef]);
-
-  // The target changed size (suggestions appeared or went away).
-  useLayoutEffect(() => {
-    alignRef.current();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
 }

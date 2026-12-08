@@ -32,6 +32,8 @@ function splitMatch(postcode, query) {
 //    on-screen keyboard).
 //  - keepAboveKeyboard: scroll the page to keep the bar above the keyboard.
 //    Turn off when the parent positions the bar itself.
+//  - keepVisibleRef: what to keep above the keyboard, if more than the bar
+//    (e.g. a line of text under it). Defaults to the bar and its suggestions.
 export default function SearchBar({
   onSubmit,
   autoFocus = false,
@@ -39,6 +41,7 @@ export default function SearchBar({
   onQueryChange,
   suggestionsAbove = false,
   keepAboveKeyboard = true,
+  keepVisibleRef,
 }) {
   const navigate = useNavigate();
   const baseId = useId();
@@ -86,9 +89,8 @@ export default function SearchBar({
   const activeIndex = open && active < visible.length ? active : -1;
 
   // Keep the bar and its suggestions just above the on-screen keyboard.
-  useKeepAboveKeyboard(barRef, {
+  useKeepAboveKeyboard(keepVisibleRef ?? barRef, {
     active: focused && keepAboveKeyboard,
-    deps: [visible.length],
   });
 
   // Tapping anywhere outside the search dismisses the keyboard (iOS doesn't

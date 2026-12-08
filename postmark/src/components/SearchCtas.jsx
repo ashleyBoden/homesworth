@@ -19,6 +19,7 @@ export default function SearchCtas({
   const searching = searchOpen === true;
 
   const defaultsButton = useRef(null);
+  const searchRef = useRef(null);
   const hasSearched = useRef(false);
 
   useEffect(() => {
@@ -32,8 +33,9 @@ export default function SearchCtas({
 
   if (searching) {
     return (
-      <div className={styles.search}>
-        <SearchBar autoFocus />
+      // The hint under the bar stays above the keyboard too.
+      <div ref={searchRef} className={styles.search}>
+        <SearchBar autoFocus keepVisibleRef={searchRef} />
         <p className={styles.hint}>
           {hint}
           <span className={styles.sep} aria-hidden="true">

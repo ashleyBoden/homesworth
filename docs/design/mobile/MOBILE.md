@@ -66,7 +66,7 @@ The slider is replaced everywhere by a **tap-to-set level bar**: five segments (
 
 ## Testing
 
-Add Playwright (dev dependency) with a script that, for every page at **375×667** and **390×844**:
+Add Playwright (dev dependency) with a script that, for every page at **375×667**, **390×844** (iPhone) and **412×915** (Android):
 
 - saves screenshots,
 - fails if the page scrolls horizontally,

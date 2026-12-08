@@ -19,8 +19,9 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL },
   projects: [
-    { name: "375x667", use: mobile(375, 667) },
-    { name: "390x844", use: mobile(390, 844) },
+    { name: "375x667", use: mobile(375, 667) }, // iPhone SE
+    { name: "390x844", use: mobile(390, 844) }, // iPhone 12–15
+    { name: "412x915", use: mobile(412, 915) }, // Android (Pixel 7 class)
   ],
   webServer: process.env.BASE_URL
     ? undefined
