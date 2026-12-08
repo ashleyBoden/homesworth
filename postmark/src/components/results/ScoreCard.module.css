@@ -124,3 +124,97 @@
   background: rgba(255, 255, 255, 0.28);
   transform: translateY(-1px);
 }
+
+/* Mobile (docs/design/mobile/results.html): ring and summary side by side,
+   breakdown behind "See breakdown". */
+.compact {
+  align-items: stretch;
+  gap: 0;
+  padding: 18px;
+  border-radius: 22px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.summaryText {
+  min-width: 0;
+}
+
+.compact .eyebrow {
+  font-size: 12px;
+}
+
+.lead {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ringCompact {
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+}
+
+.ringCompact .value {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.ringCompact .outOf {
+  font-size: 12px;
+}
+
+.toggle {
+  /* No grey flash over the whole button when it's tapped on iOS. */
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.25);
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chevron {
+  transition: transform 0.2s ease;
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.breakdownCompact {
+  margin-top: 6px;
+  animation: slideIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.breakdownCompact[hidden] {
+  display: none;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+/* Until the bottom bar arrives, the drawer opens from here on mobile too. */
+.compact .adjust {
+  min-height: 44px;
+  margin-top: 14px;
+  font-size: 14px;
+}

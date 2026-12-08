@@ -129,12 +129,134 @@
   font-weight: 600;
 }
 
-@media (max-width: 520px) {
+/* Recent sales toggle and rows: mobile only (HousePricesCard `compact`). */
+.salesToggle {
+  /* No grey flash over the whole button when it's tapped on iOS. */
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.salesChevron {
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.salesToggle[aria-expanded="true"] .salesChevron {
+  transform: rotate(180deg);
+}
+
+.salesRows {
+  list-style: none;
+  margin-top: 4px;
+  animation: slideIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.salesRows[hidden] {
+  display: none;
+}
+
+.salesRows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.salesRows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.saleWhat {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+/* Mobile (docs/design/mobile/results.html). */
+@media (max-width: 900px) {
   .card {
-    padding: 22px;
+    padding: 18px;
   }
 
+  .title {
+    font-size: 20px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .medianStat {
+    grid-column: 1 / -1;
+  }
+
+  .median {
+    font-size: 36px;
+  }
+
+  .stats .statLabel {
+    font-size: 12px;
+  }
+
+  .medianStat .statLabel {
+    font-size: 13px;
+  }
+
+  .statValue {
+    margin-top: 0;
+    font-size: 19px;
+  }
+
+  .body {
+    margin-top: 16px;
+  }
+
+  /* Three equal columns, aligned left / centre / right. */
   .strip {
-    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .strip .statLabel {
+    font-size: 11px;
+  }
+
+  .strip > :nth-child(2) {
+    text-align: center;
+  }
+
+  .strip > :nth-child(3) {
+    text-align: right;
+  }
+
+  .stripValue {
+    margin-top: 0;
+    font-size: 17px;
   }
 }
