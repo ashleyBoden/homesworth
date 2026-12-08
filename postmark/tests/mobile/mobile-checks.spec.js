@@ -193,18 +193,63 @@ test.describe("results – layout", () => {
 // Suggestions are mocked so the layout is the same on every run.
 
 const SUGGESTIONS = ["NG6 8JA", "NG6 8JB", "NG6 8JD"];
+const FULL_POSTCODE = "NG6 8JA"; // a complete postcode: the list goes away
+const UNKNOWN_POSTCODE = "ZZ9 9ZZ"; // postcodes.io answers `result: null`
+
+// Answers like postcodes.io: the postcodes that start with the query.
+async function mockSuggestions(page) {
+  const norm = (s) => s.toUpperCase().replace(/\s/g, "");
+  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) => {
+    const query = decodeURIComponent(new URL(route.request().url()).pathname.split("/")[2]);
+    const result = SUGGESTIONS.filter((p) => norm(p).startsWith(norm(query)));
+    return route.fulfill({ json: { status: 200, result: result.length ? result : null } });
+  });
+}
+
+// Records our scrolls (window.scrollBy) and every scroll position.
+async function trackScrolling(page) {
+  await page.evaluate(() => {
+    window.__scrolls = { calls: 0, ys: [] };
+    const scrollBy = window.scrollBy;
+    window.scrollBy = function (...args) {
+      window.__scrolls.calls++;
+      return scrollBy.apply(this, args);
+    };
+    addEventListener("scroll", () => window.__scrolls.ys.push(Math.round(window.scrollY)));
+  });
+}
+
+const resetScrolls = (page) => page.evaluate(() => Object.assign(window.__scrolls, { calls: 0, ys: [] }));
+const scrolls = (page) => page.evaluate(() => window.__scrolls);
+
+// Wait for the debounced suggestions request to answer, then a couple of frames.
+async function settle(page) {
+  await page.waitForTimeout(500);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
 
 async function openHomeSearch(page) {
-  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) =>
-    route.fulfill({ json: { status: 200, result: SUGGESTIONS } })
-  );
+  await mockSuggestions(page);
   await page.goto("/");
+  // Fonts change the height of the text above the bar: let them load first,
+  // as they will have by the time someone taps.
+  await page.evaluate(() => document.fonts.ready);
+  await trackScrolling(page);
   await page.getByRole("button", { name: "Search with defaults" }).tap();
   const input = page.getByRole("combobox", { name: "Postcode" });
   await expect(input).toBeFocused();
   // The history entry is pushed in a router transition, just after the tap.
   await expect.poll(() => page.evaluate(() => history.state?.usr?.searchOpen)).toBe(true);
+  await settle(page);
   return input;
+}
+
+// Roughly the on-screen keyboard (with its suggestion strip) for each size.
+function keyboardHeight(page) {
+  const { width, height } = page.viewportSize();
+  if (height < 700) return 260; // iPhone SE
+  if (width >= 400) return 300; // Android (Pixel 7 class)
+  return 336; // iPhone 12–15
 }
 
 // Headless browsers have no on-screen keyboard, so fake one the way a phone
@@ -218,26 +263,54 @@ async function showKeyboard(page, keyboardHeight) {
   }, keyboardHeight);
 }
 
-// Where the search card (bar + suggestions) is, relative to the visible area.
-async function barPosition(page) {
-  // The hook aligns on the next animation frame.
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  return page.evaluate(() => {
+// Pretend iOS has panned the visible area down inside the page.
+async function panVisualViewport(page, offsetTop) {
+  await page.evaluate((offset) => {
     const vv = window.visualViewport;
-    // The card that holds the input and the suggestions.
-    const bar = document.querySelector("[role=combobox]").closest("form > div");
-    const r = bar.getBoundingClientRect();
+    Object.defineProperty(vv, "offsetTop", { configurable: true, get: () => offset });
+    Object.defineProperty(vv, "pageTop", { configurable: true, get: () => window.scrollY + offset });
+  }, offsetTop);
+}
+
+const SEARCH_TOP = 96; // where the hook puts the top of the search bar
+
+// The search bar card, relative to the top of the visible screen.
+async function barPosition(page) {
+  return page.evaluate(() => {
+    const input = document.querySelector("[role=combobox]");
+    const card = input.closest("form > div");
+    const list = document.querySelector("[role=listbox]");
     return {
-      top: r.top,
-      bottom: r.bottom,
-      docBottom: r.bottom + window.scrollY,
-      visibleBottom: vv.height,
+      top: card.getBoundingClientRect().top - window.visualViewport.offsetTop,
       scrollY: window.scrollY,
+      listBelowInput: list ? list.getBoundingClientRect().top >= input.getBoundingClientRect().bottom : null,
     };
   });
 }
 
-const GAP = 12; // gap the hook leaves above the keyboard
+// Walks every search state, checking after each that nothing moved.
+async function expectStaysPut(page, input, start) {
+  const options = page.getByRole("option");
+  const steps = [
+    ["typing, too short for suggestions", () => input.pressSequentially("N")],
+    ["suggestions showing", async () => { await input.pressSequentially("G6"); await expect(options).toHaveCount(3); }],
+    ["complete postcode, no suggestions", async () => { await input.pressSequentially(" 8JA"); await expect(options).toHaveCount(0); }],
+    ["after deleting a character", async () => { await input.press("Backspace"); await expect(options).toHaveCount(3); }],
+    ["unknown postcode, no suggestions", async () => { await input.fill(UNKNOWN_POSTCODE); await settle(page); await expect(options).toHaveCount(0); }],
+    ["back to suggestions", async () => { await input.fill("NG6"); await expect(options).toHaveCount(3); }],
+    ["after picking a suggestion", async () => { await options.first().tap(); await expect(input).toHaveValue(FULL_POSTCODE); }],
+  ];
+  for (const [label, act] of steps) {
+    await act();
+    await settle(page);
+    const pos = await barPosition(page);
+    expect(Math.abs(pos.top - start.top), `${label}: the bar moved from ${start.top} to ${pos.top}`).toBeLessThanOrEqual(0.5);
+    expect(pos.scrollY, `${label}: the page scrolled`).toBe(start.scrollY);
+    if (pos.listBelowInput !== null) expect(pos.listBelowInput, `${label}: suggestions should open below`).toBe(true);
+  }
+  expect((await scrolls(page)).calls, "the page was scrolled after focus").toBe(0);
+  await expect(input).toBeFocused();
+}
 
 test.describe("home – search", () => {
   test("search open: screenshot and checks", async ({ page }, testInfo) => {
@@ -248,34 +321,54 @@ test.describe("home – search", () => {
     await checkPage(page, testInfo, "home-search");
   });
 
-  test("bar and suggestions sit just above the keyboard", async ({ page }, testInfo) => {
+  test("focus scrolls once, putting the bar 96px from the top, with room below", async ({ page }) => {
+    await openHomeSearch(page);
+    expect((await scrolls(page)).calls, "scrolls on focus").toBe(1);
+    const pos = await barPosition(page);
+    expect(Math.abs(pos.top - SEARCH_TOP), `bar top is at ${pos.top}px`).toBeLessThanOrEqual(1);
+
+    // A viewport's height of room below the page while the search is open.
+    const room = await page.evaluate(() => ({
+      padding: parseFloat(getComputedStyle(document.body).paddingBottom),
+      viewport: window.innerHeight,
+    }));
+    expect(room.padding).toBe(room.viewport);
+  });
+
+  test("keyboard, suggestions and picking don't move the page", async ({ page }, testInfo) => {
     const input = await openHomeSearch(page);
-    const viewportHeight = page.viewportSize().height;
-    // Roughly an iPhone keyboard with the suggestion strip.
-    const keyboard = viewportHeight < 700 ? 260 : 336;
-    await showKeyboard(page, keyboard);
-
-    const expectAligned = (pos, label) => {
-      // Never covered by the keyboard and never cut off at the top…
-      expect(pos.bottom, `${label}: bottom is hidden behind the keyboard`).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
-      expect(pos.top, `${label}: top is scrolled off screen`).toBeGreaterThanOrEqual(0);
-      // …and scrolled only as far as needed.
-      const needed = Math.max(0, pos.docBottom + GAP - pos.visibleBottom);
-      expect(Math.abs(pos.scrollY - needed), `${label}: scrolled ${pos.scrollY}px, needed ${needed}px`).toBeLessThanOrEqual(1);
-    };
-
-    expectAligned(await barPosition(page), "bar only");
+    const start = await barPosition(page);
+    await resetScrolls(page);
+    await showKeyboard(page, keyboardHeight(page));
+    await settle(page);
+    await expectStaysPut(page, input, start);
 
     await input.fill("NG6");
     await expect(page.getByRole("option")).toHaveCount(3);
-    const withSuggestions = await barPosition(page);
-    expectAligned(withSuggestions, "with suggestions");
-    // The suggestions are the tallest case, so this one must actually scroll.
-    expect(withSuggestions.scrollY).toBeGreaterThan(0);
-
     const shot = join(testInfo.project.outputDir, "mobile-screens", testInfo.project.name, "home-search-keyboard.png");
     await page.screenshot({ path: shot });
     await testInfo.attach("home-search-keyboard screenshot", { path: shot, contentType: "image/png" });
+  });
+
+  test("focusing again scrolls once more, allowing for iOS panning", async ({ page }) => {
+    const input = await openHomeSearch(page);
+    await input.evaluate((el) => el.blur());
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await panVisualViewport(page, 40);
+    await resetScrolls(page);
+
+    await input.tap();
+    await settle(page);
+    expect((await scrolls(page)).calls).toBe(1);
+    const pos = await barPosition(page);
+    expect(Math.abs(pos.top - SEARCH_TOP), `bar top is ${pos.top}px below the visible top`).toBeLessThanOrEqual(1);
+  });
+
+  test("desktop: opening the search doesn't scroll or add room", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openHomeSearch(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
   });
 
   test("tapping elsewhere dismisses the keyboard but keeps the search bar", async ({ page }) => {
@@ -293,6 +386,7 @@ test.describe("home – search", () => {
     await expect(page.getByRole("link", { name: "Set your criteria" })).toBeVisible();
     await expect(input).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe("/");
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
   });
 
   test("“set your own criteria instead” steps back to the buttons", async ({ page }) => {
@@ -310,9 +404,7 @@ test.describe("home – search", () => {
 // ── Criteria: bottom bar, summary panel, search ─────────────────────────────
 
 async function openCriteria(page) {
-  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) =>
-    route.fulfill({ json: { status: 200, result: SUGGESTIONS } })
-  );
+  await mockSuggestions(page);
   await page.goto("/criteria");
   await expect(page.locator("h1", { hasText: "Set your criteria" })).toBeVisible();
 }
@@ -390,37 +482,33 @@ test.describe("criteria – mobile", () => {
     await expect(panel.getByText("Nothing is turned on")).toBeVisible();
   });
 
-  test("search: suggestions open upwards, just above the keyboard", async ({ page }, testInfo) => {
+  test("search: bar 96px from the top, suggestions below, nothing moves", async ({ page }, testInfo) => {
     await openCriteria(page);
     const input = await openCriteriaSearch(page);
     await expect(summaryButton(page)).toHaveCount(0); // the bar makes way
+    await trackScrolling(page);
+    await settle(page);
+    const start = await barPosition(page);
+    expect(Math.abs(start.top - SEARCH_TOP), `bar top is at ${start.top}px`).toBeLessThanOrEqual(0.5);
 
-    const viewportHeight = page.viewportSize().height;
-    await showKeyboard(page, viewportHeight < 700 ? 260 : 336);
+    await showKeyboard(page, keyboardHeight(page));
+    await settle(page);
+    await expectStaysPut(page, input, start);
+
     await input.fill("NG6");
     await expect(page.getByRole("option")).toHaveCount(3);
-
-    const pos = await page.evaluate(() => {
-      const input = document.querySelector("[role=combobox]");
-      const card = input.closest("form > div");
-      const layer = card.closest("form").parentElement;
-      const list = document.querySelector("[role=listbox]");
-      return {
-        listBottom: list.getBoundingClientRect().bottom,
-        inputTop: input.getBoundingClientRect().top,
-        cardTop: card.getBoundingClientRect().top,
-        layerBottom: layer.getBoundingClientRect().bottom,
-        visibleBottom: window.visualViewport.height,
-      };
-    });
-    expect(pos.listBottom, "suggestions should sit above the input").toBeLessThanOrEqual(pos.inputTop);
-    expect(pos.cardTop).toBeGreaterThanOrEqual(0);
-    expect(pos.layerBottom).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
-    expect(pos.visibleBottom - pos.layerBottom).toBeLessThanOrEqual(GAP + 1);
-
     const shot = join(testInfo.project.outputDir, "mobile-screens", testInfo.project.name, "criteria-search-keyboard.png");
     await page.screenshot({ path: shot });
     await testInfo.attach("criteria-search-keyboard screenshot", { path: shot, contentType: "image/png" });
+  });
+
+  test("search: placed below the top of the visible area when iOS has panned it", async ({ page }) => {
+    await openCriteria(page);
+    await panVisualViewport(page, 40);
+    await openCriteriaSearch(page);
+    await settle(page);
+    const pos = await barPosition(page);
+    expect(Math.abs(pos.top - SEARCH_TOP), `bar top is ${pos.top}px below the visible top`).toBeLessThanOrEqual(0.5);
   });
 
   test("search: tapping outside closes it and keeps the text", async ({ page }) => {

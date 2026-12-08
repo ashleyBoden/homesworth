@@ -112,19 +112,17 @@
   outline-offset: 2px;
 }
 
-/* Bottom edge follows the top of the on-screen keyboard (--vv-bottom is set
-   from visualViewport by useVisualViewportBottom). */
+/* Near the top of the screen, clear of the keyboard and of whatever the
+   browser shows above it. `top` is set inline from SEARCH_TOP on focus. */
 .searchLayer {
   position: fixed;
   left: 0;
   right: 0;
-  top: var(--vv-bottom, 100vh);
   z-index: 21;
-  transform: translateY(-100%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 16px max(12px, env(safe-area-inset-bottom));
+  padding: 0 16px;
 }
 
 @keyframes sheet {

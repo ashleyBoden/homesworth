@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import SearchBar from "./SearchBar";
 import useHistoryLayer from "../hooks/useHistoryLayer";
+import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
 import styles from "./SearchCtas.module.css";
 
 // The "Set your criteria" / "Search with defaults" pair. Choosing to search
@@ -18,6 +19,7 @@ export default function SearchCtas({
   const [searchOpen, openSearch, closeSearch] = useHistoryLayer("searchOpen");
   const searching = searchOpen === true;
 
+  const isMobile = useMediaQuery(MOBILE_QUERY);
   const defaultsButton = useRef(null);
   const hasSearched = useRef(false);
 
@@ -33,7 +35,7 @@ export default function SearchCtas({
   if (searching) {
     return (
       <div className={styles.search}>
-        <SearchBar autoFocus />
+        <SearchBar autoFocus scrollOnFocus={isMobile} />
         <p className={styles.hint}>
           {hint}
           <span className={styles.sep} aria-hidden="true">

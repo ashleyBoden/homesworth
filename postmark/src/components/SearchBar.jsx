@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { getPostcodeSuggestions } from "../api/postcodeAPI";
-import useKeepAboveKeyboard from "../hooks/useKeepAboveKeyboard";
+import useSearchScroll from "../hooks/useSearchScroll";
 import styles from "./SearchBar.module.css";
 
 const MAX_SUGGESTIONS = 3;
@@ -28,17 +28,17 @@ function splitMatch(postcode, query) {
 // Props:
 //  - defaultQuery / onQueryChange: start from, and report, the typed text, so
 //    a parent can keep it when the bar closes.
-//  - suggestionsAbove: open the suggestions upwards (bar pinned above the
-//    on-screen keyboard).
-//  - keepAboveKeyboard: scroll the page to keep the bar above the keyboard.
-//    Turn off when the parent positions the bar itself.
+//  - scrollOnFocus: on focus, scroll the page once so the bar sits near the
+//    top of the screen, clear of the on-screen keyboard (mobile). The page
+//    gets room at the bottom for this while the bar is shown.
+//  - onFocus: called when the input is focused (e.g. to place an overlay).
 export default function SearchBar({
   onSubmit,
   autoFocus = false,
   defaultQuery = "",
   onQueryChange,
-  suggestionsAbove = false,
-  keepAboveKeyboard = true,
+  scrollOnFocus = false,
+  onFocus,
 }) {
   const navigate = useNavigate();
   const baseId = useId();
@@ -47,7 +47,8 @@ export default function SearchBar({
   const optionId = (i) => `${baseId}-option-${i}`;
 
   const [query, setQuery] = useState(defaultQuery);
-  const [suggestions, setSuggestions] = useState([]);
+  // The suggestions, and the query they were fetched for.
+  const [results, setResults] = useState({ query: "", list: [] });
   const [active, setActive] = useState(-1);
   const [closed, setClosed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -65,9 +66,9 @@ export default function SearchBar({
         const result = await getPostcodeSuggestions(trimmed, {
           signal: controller.signal,
         });
-        setSuggestions(result.slice(0, MAX_SUGGESTIONS));
+        setResults({ query: trimmed, list: result.slice(0, MAX_SUGGESTIONS) });
       } catch (err) {
-        if (err.name !== "AbortError") setSuggestions([]);
+        if (err.name !== "AbortError") setResults({ query: trimmed, list: [] });
       }
     }, DEBOUNCE_MS);
     return () => {
@@ -76,8 +77,13 @@ export default function SearchBar({
     };
   }, [trimmed]);
 
+  // A complete postcode hides the list. It stays hidden until results for
+  // the new query arrive (e.g. after deleting a character), rather than
+  // briefly reopening with the one old match and then growing again.
+  const suggestions = results.list;
   const exactMatch =
-    suggestions.length === 1 && normalise(suggestions[0]) === normalise(query);
+    suggestions.length === 1 &&
+    normalise(suggestions[0]) === normalise(results.query);
   const visible =
     !closed && trimmed.length >= MIN_QUERY_LENGTH && !exactMatch
       ? suggestions
@@ -85,11 +91,8 @@ export default function SearchBar({
   const open = visible.length > 0;
   const activeIndex = open && active < visible.length ? active : -1;
 
-  // Keep the bar and its suggestions just above the on-screen keyboard.
-  useKeepAboveKeyboard(barRef, {
-    active: focused && keepAboveKeyboard,
-    deps: [visible.length],
-  });
+  // Once per focus, scroll the bar up near the top of the screen.
+  const scrollIntoPlace = useSearchScroll(barRef, scrollOnFocus);
 
   // Tapping anywhere outside the search dismisses the keyboard (iOS doesn't
   // always do this itself). The search bar stays open.
@@ -150,12 +153,9 @@ export default function SearchBar({
     else navigate("/results", { state: { postcode: trimmed } });
   };
 
-  // Suggestions sit inside the same card: below the input, or above it when
-  // the bar is pinned above the keyboard.
+  // Suggestions sit inside the same card, below the input.
   const suggestionsList = open && (
-    <div
-      className={`${styles.drop} ${suggestionsAbove ? styles.dropAbove : ""}`}
-    >
+    <div className={styles.drop}>
       <ul
         id={listId}
         role="listbox"
@@ -201,7 +201,6 @@ export default function SearchBar({
         Postcode
       </label>
       <div ref={barRef} className={styles.bar}>
-        {suggestionsAbove && suggestionsList}
         <div className={styles.row}>
           <input
             ref={inputRef}
@@ -210,7 +209,11 @@ export default function SearchBar({
             value={query}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            onFocus={() => setFocused(true)}
+            onFocus={() => {
+              setFocused(true);
+              scrollIntoPlace();
+              onFocus?.();
+            }}
             onBlur={() => {
               setFocused(false);
               setClosed(true);
@@ -232,7 +235,7 @@ export default function SearchBar({
             Score it
           </button>
         </div>
-        {!suggestionsAbove && suggestionsList}
+        {suggestionsList}
       </div>
     </form>
   );

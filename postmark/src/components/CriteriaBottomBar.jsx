@@ -5,14 +5,14 @@ import SearchBar from "./SearchBar";
 import WeightSummary from "./WeightSummary";
 import useHistoryLayer from "../hooks/useHistoryLayer";
 import useScrollLock from "../hooks/useScrollLock";
-import useVisualViewportBottom from "../hooks/useVisualViewportBottom";
+import { SEARCH_TOP } from "../hooks/useSearchScroll";
 import styles from "./CriteriaBottomBar.module.css";
 
 // Mobile Criteria: a sticky bar with "Summary" and "Search".
 //  - Summary toggles a panel that slides up from just above the bar.
-//  - Search opens the search bar just above the keyboard, suggestions opening
-//    upwards. Tapping anywhere outside closes it but keeps the typed text
-//    (the Search button then shows it).
+//  - Search opens the search bar near the top of the screen, clear of the
+//    keyboard, with suggestions below it. Tapping anywhere outside closes it
+//    but keeps the typed text (the Search button then shows it).
 // While either is open the page behind can't scroll or be focused, and the
 // browser / OS back gesture closes it instead of leaving the page.
 export default function CriteriaBottomBar({ weights }) {
@@ -23,12 +23,14 @@ export default function CriteriaBottomBar({ weights }) {
 
   const panelId = useId();
   const headingId = useId();
-  const searchRef = useRef(null);
   const summaryButton = useRef(null);
   const searchButton = useRef(null);
 
+  // Where the search sits: SEARCH_TOP below the top of the visible screen,
+  // worked out once on focus (offsetTop covers iOS panning the visible area).
+  const [searchTop, setSearchTop] = useState(SEARCH_TOP);
+
   useScrollLock(layer != null);
-  useVisualViewportBottom(searchRef, searching);
 
   // The page behind can't be reached with the keyboard or a screen reader.
   // The bar and its layers are portalled outside #root, so they stay live.
@@ -114,13 +116,16 @@ export default function CriteriaBottomBar({ weights }) {
             aria-hidden="true"
             onClick={closeLayer}
           />
-          <div ref={searchRef} className={styles.searchLayer}>
+          <div className={styles.searchLayer} style={{ top: searchTop }}>
             <SearchBar
               autoFocus
-              suggestionsAbove
-              keepAboveKeyboard={false}
               defaultQuery={query}
               onQueryChange={setQuery}
+              onFocus={() =>
+                setSearchTop(
+                  Math.round((window.visualViewport?.offsetTop ?? 0) + SEARCH_TOP),
+                )
+              }
             />
           </div>
         </>
