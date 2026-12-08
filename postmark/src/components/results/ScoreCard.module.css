@@ -170,6 +170,8 @@
 }
 
 .toggle {
+  /* No grey flash over the whole button when it's tapped on iOS. */
+  -webkit-tap-highlight-color: transparent;
   width: 100%;
   min-height: 44px;
   margin-top: 14px;
