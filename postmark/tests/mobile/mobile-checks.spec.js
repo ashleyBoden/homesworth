@@ -214,3 +214,154 @@ test.describe("home – search", () => {
     await expect(page.getByRole("combobox", { name: "Postcode" })).toBeVisible();
   });
 });
+
+// ── Criteria: bottom bar, summary panel, search ─────────────────────────────
+
+async function openCriteria(page) {
+  await page.route("https://api.postcodes.io/postcodes/*/autocomplete", (route) =>
+    route.fulfill({ json: { status: 200, result: SUGGESTIONS } })
+  );
+  await page.goto("/criteria");
+  await expect(page.locator("h1", { hasText: "Set your criteria" })).toBeVisible();
+}
+
+const summaryButton = (page) => page.getByRole("button", { name: "Summary" });
+const summaryPanel = (page) => page.getByRole("dialog", { name: "Your score will focus on" });
+const searchButton = (page) => page.getByRole("button", { name: /^Search/ });
+
+async function openCriteriaSearch(page) {
+  await searchButton(page).tap();
+  const input = page.getByRole("combobox", { name: "Postcode" });
+  await expect(input).toBeFocused();
+  return input;
+}
+
+test.describe("criteria – mobile", () => {
+  test("bottom bar never covers the last item", async ({ page }) => {
+    await openCriteria(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const reset = await page.getByRole("button", { name: "Reset to defaults" }).boundingBox();
+    const bar = await summaryButton(page).evaluate((el) => el.parentElement.getBoundingClientRect().top);
+    expect(reset.y + reset.height).toBeLessThanOrEqual(bar);
+  });
+
+  test("summary panel: opens, locks the page, screenshot and checks", async ({ page }, testInfo) => {
+    await openCriteria(page);
+    await page.evaluate(() => window.scrollTo(0, 120));
+    const before = await page.evaluate(() => window.scrollY);
+
+    await summaryButton(page).tap();
+    await expect(summaryPanel(page)).toBeVisible();
+    await expect(summaryButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(summaryPanel(page).getByRole("heading", { name: "Matters most" })).toBeVisible();
+
+    // The page behind doesn't scroll and can't be reached.
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.getElementById("root").inert)).toBe(true);
+    expect(await page.evaluate(() => document.body.style.position)).toBe("fixed");
+
+    await checkPage(page, testInfo, "criteria-summary");
+
+    // Closing puts the page back where it was.
+    await summaryButton(page).tap();
+    await expect(summaryPanel(page)).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test("summary panel closes on the dimmed page and the back gesture", async ({ page }) => {
+    await openCriteria(page);
+
+    await summaryButton(page).tap();
+    await expect(summaryPanel(page)).toBeVisible();
+    await page.mouse.click(20, 20); // the dimmed page above the panel
+    await expect(summaryPanel(page)).toHaveCount(0);
+    await expect(summaryButton(page)).toHaveAttribute("aria-expanded", "false");
+
+    await summaryButton(page).tap();
+    await expect(summaryPanel(page)).toBeVisible();
+    await page.goBack();
+    await expect(summaryPanel(page)).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe("/criteria");
+  });
+
+  test("all levels Off: everything is counted equally", async ({ page }) => {
+    await openCriteria(page);
+    for (const group of await page.getByRole("radiogroup").all()) {
+      await group.getByRole("radio", { name: "Off" }).tap();
+    }
+    await summaryButton(page).tap();
+    const panel = summaryPanel(page);
+    await expect(panel.getByRole("heading", { name: "Counted equally" })).toBeVisible();
+    await expect(panel.getByRole("listitem")).toHaveCount(6);
+    await expect(panel.getByText("17%")).toHaveCount(6);
+    await expect(panel.getByText("Nothing is turned on")).toBeVisible();
+  });
+
+  test("search: suggestions open upwards, just above the keyboard", async ({ page }, testInfo) => {
+    await openCriteria(page);
+    const input = await openCriteriaSearch(page);
+    await expect(summaryButton(page)).toHaveCount(0); // the bar makes way
+
+    const viewportHeight = page.viewportSize().height;
+    await showKeyboard(page, viewportHeight < 700 ? 260 : 336);
+    await input.fill("NG6");
+    await expect(page.getByRole("option")).toHaveCount(3);
+
+    const pos = await page.evaluate(() => {
+      const input = document.querySelector("[role=combobox]");
+      const card = input.closest("form > div");
+      const layer = card.closest("form").parentElement;
+      const list = document.querySelector("[role=listbox]");
+      return {
+        listBottom: list.getBoundingClientRect().bottom,
+        inputTop: input.getBoundingClientRect().top,
+        cardTop: card.getBoundingClientRect().top,
+        layerBottom: layer.getBoundingClientRect().bottom,
+        visibleBottom: window.visualViewport.height,
+      };
+    });
+    expect(pos.listBottom, "suggestions should sit above the input").toBeLessThanOrEqual(pos.inputTop);
+    expect(pos.cardTop).toBeGreaterThanOrEqual(0);
+    expect(pos.layerBottom).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
+    expect(pos.visibleBottom - pos.layerBottom).toBeLessThanOrEqual(GAP + 1);
+
+    const shot = join(testInfo.project.outputDir, "mobile-screens", testInfo.project.name, "criteria-search-keyboard.png");
+    await page.screenshot({ path: shot });
+    await testInfo.attach("criteria-search-keyboard screenshot", { path: shot, contentType: "image/png" });
+  });
+
+  test("search: tapping outside closes it and keeps the text", async ({ page }) => {
+    await openCriteria(page);
+    let input = await openCriteriaSearch(page);
+    await input.fill("NG6 8J");
+
+    await page.mouse.click(20, 20); // the veil over the page
+    await expect(input).toHaveCount(0);
+    await expect(searchButton(page)).toHaveText("Search NG6 8J");
+
+    await expect(searchButton(page)).toBeFocused();
+
+    input = await openCriteriaSearch(page);
+    await expect(input).toHaveValue("NG6 8J");
+    // There's no separate close link: only the search bar sits over the veil.
+    await expect(page.getByRole("button", { name: "Back to my criteria" })).toHaveCount(0);
+  });
+
+  test("search: back gesture closes it and stays on Criteria", async ({ page }) => {
+    await openCriteria(page);
+    const input = await openCriteriaSearch(page);
+    await page.goBack();
+    await expect(input).toHaveCount(0);
+    await expect(summaryButton(page)).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe("/criteria");
+  });
+
+  test("desktop keeps the summary card and has no bottom bar", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openCriteria(page);
+    await expect(page.getByRole("button", { name: "Search with these weights" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your score will focus on" })).toBeVisible();
+    await expect(summaryButton(page)).toHaveCount(0);
+  });
+});

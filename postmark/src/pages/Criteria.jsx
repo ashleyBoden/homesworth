@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import CategoryCard from "../components/CategoryCard";
 import WeightSummary from "../components/WeightSummary";
 import SearchBar from "../components/SearchBar";
+import CriteriaBottomBar from "../components/CriteriaBottomBar";
+import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
 import { CATEGORIES, DEFAULT_CRITERIA } from "../constants/criteria";
 import styles from "./Criteria.module.css";
 
 export default function Criteria({ criteria, setCriteria }) {
   const [openTypes, setOpenTypes] = useState({});
   const [searching, setSearching] = useState(false);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
   const { weights, types } = criteria;
 
   const setWeight = (id, value) =>
@@ -33,14 +37,24 @@ export default function Criteria({ criteria, setCriteria }) {
 
   return (
     <main className={`${styles.main} ${styles.page}`}>
-      <Link className={styles.back} to="/">
-        <span aria-hidden="true">←</span> Back
-      </Link>
-      <h1 className={styles.heading}>Set your criteria</h1>
-      <p className={styles.description}>
-        Tell us how much each thing matters. Higher weights pull the overall
-        score towards that category.
-      </p>
+      <div className={styles.titleRow}>
+        {isMobile ? (
+          <Link className={styles.backArrow} to="/" aria-label="Back">
+            <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
+          </Link>
+        ) : (
+          <Link className={styles.back} to="/">
+            <span aria-hidden="true">←</span> Back
+          </Link>
+        )}
+        <h1 className={styles.heading}>Set your criteria</h1>
+      </div>
+      {!isMobile && (
+        <p className={styles.description}>
+          Tell us how much each thing matters. Higher weights pull the overall
+          score towards that category.
+        </p>
+      )}
 
       <div className={styles.layout}>
         <div className={styles.cards}>
@@ -63,25 +77,34 @@ export default function Criteria({ criteria, setCriteria }) {
           ))}
         </div>
 
-        <aside className={styles.aside}>
-          <WeightSummary weights={weights} />
-          {searching ? (
-            <div className={styles.search}>
-              <SearchBar autoFocus />
-            </div>
-          ) : (
-            <button
-              type="button"
-              className={styles.primary}
-              onClick={() => setSearching(true)}
-            >
-              Search with these weights
+        {isMobile ? (
+          <>
+            <button type="button" className={styles.reset} onClick={reset}>
+              Reset to defaults
             </button>
-          )}
-          <button type="button" className={styles.reset} onClick={reset}>
-            Reset to defaults
-          </button>
-        </aside>
+            <CriteriaBottomBar weights={weights} />
+          </>
+        ) : (
+          <aside className={styles.aside}>
+            <WeightSummary weights={weights} />
+            {searching ? (
+              <div className={styles.search}>
+                <SearchBar autoFocus />
+              </div>
+            ) : (
+              <button
+                type="button"
+                className={styles.primary}
+                onClick={() => setSearching(true)}
+              >
+                Search with these weights
+              </button>
+            )}
+            <button type="button" className={styles.reset} onClick={reset}>
+              Reset to defaults
+            </button>
+          </aside>
+        )}
       </div>
     </main>
   );
