@@ -106,12 +106,6 @@
   animation: fade 0.18s ease-out both;
 }
 
-/* Opening upwards: the divider goes between the suggestions and the input. */
-.dropAbove {
-  border-top: 0;
-  border-bottom: 1px solid #F3E8FF;
-}
-
 .list {
   list-style: none;
   margin: 0;

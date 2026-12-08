@@ -30,7 +30,7 @@ The slider is replaced everywhere by a **tap-to-set level bar**: five segments (
 
 - Same content as desktop; buttons stacked full width.
 - Tapping **Search with defaults** turns the buttons into the search bar in place (same animation as desktop).
-- **Keyboard**: when the search input is focused, scroll only as far as needed so the bar (and any suggestions) sit just above the keyboard. Use the `visualViewport` API to get the real visible height; don't hard-code a keyboard height.
+- **Keyboard**: when the search input is focused, scroll once so the top of the bar sits 96px below the top of the visible screen (allowing for `visualViewport.offsetTop`). Suggestions open below it. Don't position against the keyboard: Safari's address bar and autofill strip sit on top of it and aren't reliably part of `visualViewport`. While the search is open the page gets bottom padding of one viewport height so that scroll is always possible. Nothing else moves the page: not the keyboard, not suggestions appearing or going.
 - Back gesture while searching returns to the two buttons. Tapping elsewhere dismisses the keyboard but keeps the search bar.
 
 ## Criteria (`criteria.html`)
@@ -38,7 +38,7 @@ The slider is replaced everywhere by a **tap-to-set level bar**: five segments (
 - Compact category cards: icon, name, chosen level, level bar. No descriptions. "Choose types" toggles remain for Amenities and Schools.
 - Title row: back arrow + "Set your criteria". No intro sentence.
 - **Bottom bar**: "Summary ⌃" (toggles the grouped summary panel, same grouping as desktop) and **Search**.
-- **Search**: opens the search bar just above the keyboard; suggestions open **upwards** (above the input). Tapping anywhere outside closes search but **keeps the typed text** (the Search button then shows it, e.g. "Search NG6 8J"). "Back to my criteria" closes and clears.
+- **Search**: opens the search bar 96px below the top of the visible screen, as on Home; suggestions open below it. Tapping anywhere outside closes search but **keeps the typed text** (the Search button then shows it, e.g. "Search NG6 8J"). "Back to my criteria" closes and clears.
 - All levels Off: summary groups everything as "Counted equally".
 
 ## Results (`results.html`)
