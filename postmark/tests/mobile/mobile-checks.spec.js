@@ -181,7 +181,11 @@ test.describe("results – layout", () => {
     expect(Math.round(ring.width)).toBe(200);
     await expect(score.getByRole("list", { name: "Score breakdown" })).toBeVisible();
     await expect(score.getByRole("button", { name: "See breakdown" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Recent sales" })).toBeVisible();
+    // Recent sales stay listed on desktop (when Land Registry answered).
+    if (await page.getByText("Median sold price").count()) {
+      await expect(page.getByRole("heading", { name: "Recent sales" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Recent sales" })).toHaveCount(0);
+    }
   });
 });
 
