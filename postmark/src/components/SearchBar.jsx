@@ -50,7 +50,8 @@ export default function SearchBar({
   const optionId = (i) => `${baseId}-option-${i}`;
 
   const [query, setQuery] = useState(defaultQuery);
-  const [suggestions, setSuggestions] = useState([]);
+  // The suggestions, and the query they were fetched for.
+  const [results, setResults] = useState({ query: "", list: [] });
   const [active, setActive] = useState(-1);
   const [closed, setClosed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -68,9 +69,9 @@ export default function SearchBar({
         const result = await getPostcodeSuggestions(trimmed, {
           signal: controller.signal,
         });
-        setSuggestions(result.slice(0, MAX_SUGGESTIONS));
+        setResults({ query: trimmed, list: result.slice(0, MAX_SUGGESTIONS) });
       } catch (err) {
-        if (err.name !== "AbortError") setSuggestions([]);
+        if (err.name !== "AbortError") setResults({ query: trimmed, list: [] });
       }
     }, DEBOUNCE_MS);
     return () => {
@@ -79,8 +80,13 @@ export default function SearchBar({
     };
   }, [trimmed]);
 
+  // A complete postcode hides the list. It stays hidden until results for
+  // the new query arrive (e.g. after deleting a character), rather than
+  // briefly reopening with the one old match and then growing again.
+  const suggestions = results.list;
   const exactMatch =
-    suggestions.length === 1 && normalise(suggestions[0]) === normalise(query);
+    suggestions.length === 1 &&
+    normalise(suggestions[0]) === normalise(results.query);
   const visible =
     !closed && trimmed.length >= MIN_QUERY_LENGTH && !exactMatch
       ? suggestions

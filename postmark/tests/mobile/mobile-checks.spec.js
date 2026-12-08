@@ -262,16 +262,59 @@ async function blockPosition(page) {
 }
 
 const GAP = 12; // gap the hook leaves above the keyboard
+const TOLERANCE = 16; // the hook leaves the block alone this close to the keyboard
 
-// Never covered by the keyboard, never cut off at the top, and scrolled only
-// as far as needed (so it lands in the same place every time: no jumping).
+// Never covered by the keyboard, never cut off at the top, and no further from
+// the keyboard than the tolerance unless the page is already at the top (it
+// fits without scrolling).
 async function expectAligned(page, label) {
   const pos = await blockPosition(page);
-  expect(pos.bottom, `${label}: bottom is hidden behind the keyboard`).toBeLessThanOrEqual(pos.visibleBottom + 0.5);
+  const gap = pos.visibleBottom - pos.bottom;
+  expect(gap, `${label}: bottom is hidden behind the keyboard`).toBeGreaterThanOrEqual(-0.5);
   expect(pos.top, `${label}: top is scrolled off screen`).toBeGreaterThanOrEqual(0);
-  const needed = Math.max(0, pos.docBottom + GAP - pos.visibleBottom);
-  expect(Math.abs(pos.scrollY - needed), `${label}: scrolled ${pos.scrollY}px, needed ${needed}px`).toBeLessThanOrEqual(1);
+  if (pos.scrollY > 0) {
+    expect(gap, `${label}: ${Math.round(gap)}px above the keyboard, scrolled further than needed`).toBeLessThanOrEqual(TOLERANCE + 0.5);
+  }
   return pos;
+}
+
+// Records our scrolls (window.scrollBy) and every scroll position, so a state
+// change can be checked for bouncing.
+async function trackScrolling(page) {
+  await page.evaluate(() => {
+    window.__scrolls = { calls: 0, ys: [] };
+    const scrollBy = window.scrollBy;
+    window.scrollBy = function (...args) {
+      window.__scrolls.calls++;
+      return scrollBy.apply(this, args);
+    };
+    addEventListener("scroll", () => window.__scrolls.ys.push(Math.round(window.scrollY)));
+  });
+}
+
+// Runs `act`, lets everything settle, and checks the page moved at most once,
+// in one direction: no chain of adjustments, no bouncing.
+async function expectOneMovement(page, label, act) {
+  await page.evaluate(() => {
+    window.__scrolls.calls = 0;
+    window.__scrolls.ys = [];
+  });
+  await act();
+  await settle(page);
+  await page.waitForTimeout(200); // longer than the hook's settle window
+  const { calls, ys } = await page.evaluate(() => window.__scrolls);
+  let runs = 0;
+  let dir = 0;
+  for (let i = 1; i < ys.length; i++) {
+    const d = Math.sign(ys[i] - ys[i - 1]);
+    if (d && d !== dir) {
+      runs++;
+      dir = d;
+    }
+  }
+  expect(calls, `${label}: scrolled ${calls} times`).toBeLessThanOrEqual(1);
+  expect(runs, `${label}: page moved back and forth (${ys.join(" → ")})`).toBeLessThanOrEqual(1);
+  return expectAligned(page, label);
 }
 
 test.describe("home – search", () => {
@@ -283,20 +326,20 @@ test.describe("home – search", () => {
     await checkPage(page, testInfo, "home-search");
   });
 
-  test("search bar and hint sit just above the keyboard in every state", async ({ page }, testInfo) => {
+  test("search bar and hint sit just above the keyboard in every state, moving at most once", async ({ page }, testInfo) => {
     const input = await openHomeSearch(page);
     await showKeyboard(page, keyboardHeight(page));
+    await settle(page);
+    await expectAligned(page, "empty");
+    await trackScrolling(page);
     const options = page.getByRole("option");
 
-    await expectAligned(page, "empty");
+    await expectOneMovement(page, "typing, too short for suggestions", () => input.pressSequentially("N"));
 
-    await input.fill("N");
-    await settle(page);
-    await expectAligned(page, "typing, too short for suggestions");
-
-    await input.fill("NG6");
-    await expect(options).toHaveCount(3);
-    const withSuggestions = await expectAligned(page, "suggestions showing");
+    const withSuggestions = await expectOneMovement(page, "suggestions showing", async () => {
+      await input.pressSequentially("G6");
+      await expect(options).toHaveCount(3);
+    });
     // The suggestions are the tallest case, so this one must actually scroll.
     expect(withSuggestions.scrollY).toBeGreaterThan(0);
 
@@ -304,49 +347,54 @@ test.describe("home – search", () => {
     await page.screenshot({ path: shot });
     await testInfo.attach("home-search-keyboard screenshot", { path: shot, contentType: "image/png" });
 
-    await input.fill(FULL_POSTCODE);
-    await expect(options).toHaveCount(0);
-    await expectAligned(page, "complete postcode, no suggestions");
+    await expectOneMovement(page, "typing on with suggestions", () => input.pressSequentially(" 8J"));
 
-    await input.press("Backspace");
-    await expect(options).toHaveCount(3);
-    await expectAligned(page, "after deleting a character");
+    await expectOneMovement(page, "complete postcode, no suggestions", async () => {
+      await input.pressSequentially("A");
+      await expect(options).toHaveCount(0);
+    });
 
-    await input.fill(UNKNOWN_POSTCODE);
-    await settle(page);
-    await expect(options).toHaveCount(0);
-    await expectAligned(page, "unknown postcode, no suggestions");
+    await expectOneMovement(page, "after deleting a character", async () => {
+      await input.press("Backspace");
+      await expect(options).toHaveCount(3);
+    });
 
-    await input.fill("NG6");
-    await expect(options).toHaveCount(3);
-    await options.first().tap();
-    await expect(input).toHaveValue(FULL_POSTCODE);
+    await expectOneMovement(page, "unknown postcode, no suggestions", async () => {
+      await input.fill(UNKNOWN_POSTCODE);
+      await settle(page);
+      await expect(options).toHaveCount(0);
+    });
+
+    await expectOneMovement(page, "deleting back to suggestions", async () => {
+      await input.fill("NG6");
+      await expect(options).toHaveCount(3);
+    });
+
+    await expectOneMovement(page, "after picking a suggestion", async () => {
+      await options.first().tap();
+      await expect(input).toHaveValue(FULL_POSTCODE);
+      await expect(options).toHaveCount(0);
+    });
     await expect(input).toBeFocused();
-    await expect(options).toHaveCount(0);
-    await expectAligned(page, "after picking a suggestion");
   });
 
-  // On a phone the browser moves the page by itself too: it clamps the scroll
-  // position when the page gets shorter (the suggestions going away) and iOS
-  // scrolls to keep the caret in view. The bar must be put back each time.
-  test("search bar is put back when the browser scrolls the page itself", async ({ page }) => {
+  // The browser scrolls by itself too (iOS reveals the caret, with an
+  // animation). The hook must not react to that, or the two fight.
+  test("doesn't fight the browser's own scrolling", async ({ page }) => {
     const input = await openHomeSearch(page);
     await showKeyboard(page, keyboardHeight(page));
     await input.fill("NG6");
     await expect(page.getByRole("option")).toHaveCount(3);
-    await input.fill(FULL_POSTCODE);
-    await expect(page.getByRole("option")).toHaveCount(0);
+    await settle(page);
+    await trackScrolling(page);
 
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    await expectAligned(page, "after the browser scrolled to the top");
-
-    await page.evaluate(() => window.scrollBy({ top: 150, behavior: "instant" }));
-    await expectAligned(page, "after the browser over-scrolled");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    await page.waitForTimeout(800);
+    const { calls, ys } = await page.evaluate(() => window.__scrolls);
+    expect(calls, "the hook scrolled during the browser's scroll").toBe(0);
+    expect(ys.at(-1)).toBe(0);
   });
 
-  // iOS can pan the visual viewport down inside the layout viewport
-  // (offsetTop > 0). That is not the keyboard getting smaller, so the room
-  // kept below the page for scrolling must stay.
   test("panning the visual viewport keeps the room for the keyboard", async ({ page }) => {
     const input = await openHomeSearch(page);
     const kb = keyboardHeight(page);
