@@ -25,14 +25,28 @@ function splitMatch(postcode, query) {
   return { head: postcode.slice(0, k), tail: postcode.slice(k) };
 }
 
-export default function SearchBar({ onSubmit, autoFocus = false }) {
+// Props:
+//  - defaultQuery / onQueryChange: start from, and report, the typed text, so
+//    a parent can keep it when the bar closes.
+//  - suggestionsAbove: open the suggestions upwards (bar pinned above the
+//    on-screen keyboard).
+//  - keepAboveKeyboard: scroll the page to keep the bar above the keyboard.
+//    Turn off when the parent positions the bar itself.
+export default function SearchBar({
+  onSubmit,
+  autoFocus = false,
+  defaultQuery = "",
+  onQueryChange,
+  suggestionsAbove = false,
+  keepAboveKeyboard = true,
+}) {
   const navigate = useNavigate();
   const baseId = useId();
   const inputId = `${baseId}-postcode`;
   const listId = `${baseId}-list`;
   const optionId = (i) => `${baseId}-option-${i}`;
 
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(defaultQuery);
   const [suggestions, setSuggestions] = useState([]);
   const [active, setActive] = useState(-1);
   const [closed, setClosed] = useState(false);
@@ -72,7 +86,10 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
   const activeIndex = open && active < visible.length ? active : -1;
 
   // Keep the bar and its suggestions just above the on-screen keyboard.
-  useKeepAboveKeyboard(barRef, { active: focused, deps: [visible.length] });
+  useKeepAboveKeyboard(barRef, {
+    active: focused && keepAboveKeyboard,
+    deps: [visible.length],
+  });
 
   // Tapping anywhere outside the search dismisses the keyboard (iOS doesn't
   // always do this itself). The search bar stays open.
@@ -87,6 +104,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
 
   const pick = (postcode) => {
     setQuery(postcode);
+    onQueryChange?.(postcode);
     setClosed(true);
     setActive(-1);
   };
@@ -102,6 +120,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
       input.setSelectionRange(selectionStart, selectionEnd);
     }
     setQuery(upper);
+    onQueryChange?.(upper);
     setClosed(false);
     setActive(-1);
   };
@@ -131,12 +150,58 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
     else navigate("/results", { state: { postcode: trimmed } });
   };
 
+  // Suggestions sit inside the same card: below the input, or above it when
+  // the bar is pinned above the keyboard.
+  const suggestionsList = open && (
+    <div
+      className={`${styles.drop} ${suggestionsAbove ? styles.dropAbove : ""}`}
+    >
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label="Postcode suggestions"
+        className={styles.list}
+      >
+        {visible.map((postcode, i) => {
+          const { head, tail } = splitMatch(postcode, query);
+          return (
+            <li
+              key={postcode}
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === activeIndex}
+              className={`${styles.option} ${i === activeIndex ? styles.optionActive : ""}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => pick(postcode)}
+            >
+              <MapPin
+                size={16}
+                strokeWidth={2}
+                className={styles.pin}
+                aria-hidden="true"
+              />
+              <span>
+                <strong className={styles.head}>{head}</strong>
+                {tail}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.keys} aria-hidden="true">
+        ↑ ↓ to move · Enter to choose
+      </p>
+    </div>
+  );
+
   return (
     <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
       <label htmlFor={inputId} className={styles.srOnly}>
         Postcode
       </label>
       <div ref={barRef} className={styles.bar}>
+        {suggestionsAbove && suggestionsList}
         <div className={styles.row}>
           <input
             ref={inputRef}
@@ -167,46 +232,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
             Score it
           </button>
         </div>
-        {open && (
-          <div className={styles.drop}>
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label="Postcode suggestions"
-              className={styles.list}
-            >
-              {visible.map((postcode, i) => {
-                const { head, tail } = splitMatch(postcode, query);
-                return (
-                  <li
-                    key={postcode}
-                    id={optionId(i)}
-                    role="option"
-                    aria-selected={i === activeIndex}
-                    className={`${styles.option} ${i === activeIndex ? styles.optionActive : ""}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => pick(postcode)}
-                  >
-                    <MapPin
-                      size={16}
-                      strokeWidth={2}
-                      className={styles.pin}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className={styles.head}>{head}</strong>
-                      {tail}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className={styles.keys} aria-hidden="true">
-              ↑ ↓ to move · Enter to choose
-            </p>
-          </div>
-        )}
+        {!suggestionsAbove && suggestionsList}
       </div>
     </form>
   );
