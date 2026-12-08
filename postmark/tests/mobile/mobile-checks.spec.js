@@ -81,20 +81,108 @@ for (const { name, path } of STATIC_PAGES) {
   });
 }
 
-test("results", async ({ page, baseURL }, testInfo) => {
-  test.setTimeout(90_000);
+// Results reads the postcode from router state, so search from Home.
+async function openResults(page, baseURL) {
   const origin = process.env.RESULTS_BASE_URL ?? baseURL;
   const postcode = process.env.RESULTS_POSTCODE ?? "NG6 8JU";
-
-  // Results reads the postcode from router state, so search from Home.
   await page.goto(new URL("/", origin).href);
   await page.getByRole("button", { name: "Search with defaults" }).click();
   const input = page.getByPlaceholder("Enter a postcode");
   await input.fill(postcode);
   await input.press("Enter");
   await expect(page.locator("h1", { hasText: postcode })).toBeVisible({ timeout: 60_000 });
+  return postcode;
+}
 
+test("results", async ({ page, baseURL }, testInfo) => {
+  test.setTimeout(90_000);
+  await openResults(page, baseURL);
   await checkPage(page, testInfo, "results");
+});
+
+// ── Results: mobile layout ──────────────────────────────────────────────────
+// Live APIs, so this checks structure rather than exact places.
+
+test.describe("results – layout", () => {
+  test.setTimeout(90_000);
+
+  test("title row, compact score card, closest only, recent sales", async ({ page, baseURL }, testInfo) => {
+    const postcode = await openResults(page, baseURL);
+
+    // Back arrow, then the postcode with the area name on one line.
+    await expect(page.getByRole("main").getByRole("link", { name: "New search" })).toBeVisible();
+    const title = await page.locator("h1").evaluate((h1) => {
+      const [code, area] = h1.children;
+      const a = getComputedStyle(area);
+      return {
+        code: code.textContent,
+        areaHeight: area.getBoundingClientRect().height,
+        lineHeight: parseFloat(a.lineHeight),
+        whiteSpace: a.whiteSpace,
+        textOverflow: a.textOverflow,
+        h1Right: h1.getBoundingClientRect().right,
+        viewport: document.documentElement.clientWidth,
+      };
+    });
+    expect(title.code).toBe(postcode);
+    expect(title.areaHeight).toBeLessThanOrEqual(title.lineHeight + 4);
+    expect(title.whiteSpace).toBe("nowrap");
+    expect(title.textOverflow).toBe("ellipsis");
+    expect(title.h1Right).toBeLessThanOrEqual(title.viewport);
+
+    // Score card: 112px ring and the summary line; breakdown starts closed.
+    const score = page.locator("section", { has: page.getByRole("heading", { name: "Homesworth score" }) });
+    const ring = await score.locator("svg").first().boundingBox();
+    expect(Math.round(ring.width)).toBe(112);
+    await expect(score.getByText("Based on your weightings.")).toBeVisible();
+    const breakdownToggle = score.getByRole("button", { name: "See breakdown" });
+    const breakdown = score.getByRole("list", { name: "Score breakdown" });
+    await expect(breakdownToggle).toHaveAttribute("aria-expanded", "false");
+    await expect(breakdown).toBeHidden();
+    await breakdownToggle.tap();
+    await expect(breakdownToggle).toHaveAttribute("aria-expanded", "true");
+    await expect(breakdown.getByRole("listitem")).toHaveCount(6);
+
+    // Recent sales collapsed by default (when there are any).
+    const salesToggle = page.getByRole("button", { name: "Recent sales" });
+    if (await salesToggle.count()) {
+      await expect(salesToggle).toHaveAttribute("aria-expanded", "false");
+      await salesToggle.tap();
+      await expect(salesToggle).toHaveAttribute("aria-expanded", "true");
+      const salesId = await salesToggle.getAttribute("aria-controls");
+      await expect(page.locator(`[id="${salesId}"]`).getByRole("listitem").first()).toBeVisible();
+    }
+
+    // Closest only: no second-closest places anywhere.
+    await expect(page.getByText("Second closest")).toHaveCount(0);
+    const schools = page.locator("section", { has: page.getByRole("heading", { name: "Schools" }) });
+    for (const tab of await schools.getByRole("tab").all()) {
+      await tab.tap();
+      expect(await schools.getByRole("tabpanel").getByRole("listitem").count()).toBeLessThanOrEqual(1);
+    }
+    const amenities = page.locator("section", { has: page.getByRole("heading", { name: "Nearby amenities" }) });
+    for (const name of ["Supermarkets", "Gyms"]) {
+      // The heading row's parent holds the count and the closest place.
+      const block = amenities.getByRole("heading", { name, level: 3 }).locator("xpath=../..");
+      expect(await block.getByRole("listitem").count()).toBeLessThanOrEqual(1);
+      await expect(block.getByText(/within 1 km|Couldn't load/)).toBeVisible();
+    }
+
+    await checkPage(page, testInfo, "results-expanded");
+  });
+
+  test("desktop keeps the full layout", async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openResults(page, baseURL);
+    // The nav has its own "New search" link on desktop; the back arrow is in main.
+    await expect(page.getByRole("main").getByRole("link", { name: "New search" })).toHaveCount(0);
+    const score = page.locator("section", { has: page.getByRole("heading", { name: "Homesworth score" }) });
+    const ring = await score.locator("svg").first().boundingBox();
+    expect(Math.round(ring.width)).toBe(200);
+    await expect(score.getByRole("list", { name: "Score breakdown" })).toBeVisible();
+    await expect(score.getByRole("button", { name: "See breakdown" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Recent sales" })).toBeVisible();
+  });
 });
 
 // ── Home: search bar ────────────────────────────────────────────────────────

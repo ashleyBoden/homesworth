@@ -37,3 +37,16 @@
   color: var(--accent);
   font-weight: 600;
 }
+
+/* Mobile: tighter rows that don't stretch. */
+@media (max-width: 900px) {
+  .list {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .row {
+    flex: none;
+    padding: 12px 14px;
+  }
+}

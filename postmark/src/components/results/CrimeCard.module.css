@@ -38,3 +38,22 @@
   font-size: 12px;
   color: var(--text-subtle);
 }
+
+/* Mobile: total and most common side by side. "Most common" wraps rather
+   than being cut off. */
+@media (max-width: 900px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .total {
+    font-size: 24px;
+  }
+
+  .mostCommon {
+    margin-top: 6px;
+  }
+}
