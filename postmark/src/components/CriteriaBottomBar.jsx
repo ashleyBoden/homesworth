@@ -11,8 +11,8 @@ import styles from "./CriteriaBottomBar.module.css";
 // Mobile Criteria: a sticky bar with "Summary" and "Search".
 //  - Summary toggles a panel that slides up from just above the bar.
 //  - Search opens the search bar just above the keyboard, suggestions opening
-//    upwards. Tapping outside closes it but keeps the typed text (the Search
-//    button then shows it); "Back to my criteria" closes and clears it.
+//    upwards. Tapping anywhere outside closes it but keeps the typed text
+//    (the Search button then shows it).
 // While either is open the page behind can't scroll or be focused, and the
 // browser / OS back gesture closes it instead of leaving the page.
 export default function CriteriaBottomBar({ weights }) {
@@ -122,16 +122,6 @@ export default function CriteriaBottomBar({ weights }) {
               defaultQuery={query}
               onQueryChange={setQuery}
             />
-            <button
-              type="button"
-              className={styles.backToCriteria}
-              onClick={() => {
-                setQuery("");
-                closeLayer();
-              }}
-            >
-              Back to my criteria
-            </button>
           </div>
         </>
       )}

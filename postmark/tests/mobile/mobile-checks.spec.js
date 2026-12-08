@@ -331,7 +331,7 @@ test.describe("criteria – mobile", () => {
     await testInfo.attach("criteria-search-keyboard screenshot", { path: shot, contentType: "image/png" });
   });
 
-  test("search: tapping outside keeps the text; Back to my criteria clears it", async ({ page }) => {
+  test("search: tapping outside closes it and keeps the text", async ({ page }) => {
     await openCriteria(page);
     let input = await openCriteriaSearch(page);
     await input.fill("NG6 8J");
@@ -340,13 +340,12 @@ test.describe("criteria – mobile", () => {
     await expect(input).toHaveCount(0);
     await expect(searchButton(page)).toHaveText("Search NG6 8J");
 
+    await expect(searchButton(page)).toBeFocused();
+
     input = await openCriteriaSearch(page);
     await expect(input).toHaveValue("NG6 8J");
-
-    await page.getByRole("button", { name: "Back to my criteria" }).tap();
-    await expect(input).toHaveCount(0);
-    await expect(searchButton(page)).toHaveText("Search");
-    await expect(searchButton(page)).toBeFocused();
+    // There's no separate close link: only the search bar sits over the veil.
+    await expect(page.getByRole("button", { name: "Back to my criteria" })).toHaveCount(0);
   });
 
   test("search: back gesture closes it and stays on Criteria", async ({ page }) => {
