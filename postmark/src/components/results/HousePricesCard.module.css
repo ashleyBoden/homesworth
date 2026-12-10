@@ -62,24 +62,101 @@
   min-width: 0;
 }
 
-.legend {
-  margin-top: 8px;
+/* End-of-line labels, with a white halo so they read over other lines. */
+.endLabel {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
-.legendDot {
+/* Highlighting one type fades the other lines, their dots and labels. */
+.fades {
+  transition: opacity 0.25s ease;
+}
+
+.dimmed {
+  opacity: 0.2;
+}
+
+.chartFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 6px;
+}
+
+.typeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.typeButton {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #F3E4DA;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Touch screens keep :hover after a tap, which would look selected. */
+@media (hover: hover) {
+  .typeButton:hover {
+    border-color: var(--lilac-200);
+  }
+}
+
+.typeButton[aria-pressed="true"] {
+  border-color: var(--lilac-300);
+  background: #F5EDFF;
+  color: #6B21A8;
+}
+
+.typeButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.typeDot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
 }
 
-.legendDot[data-type="Detached"] { background: #7C3AED; }
-.legendDot[data-type="Semi-detached"] { background: #EC4899; }
-.legendDot[data-type="Terraced"] { background: #FB923C; }
-.legendDot[data-type="Flat"] { background: #0E7490; }
+.typeDot[data-type="Detached"] { background: #7C3AED; }
+.typeDot[data-type="Semi-detached"] { background: #EC4899; }
+.typeDot[data-type="Terraced"] { background: #FB923C; }
+.typeDot[data-type="Flat"] { background: #0E7490; }
 
-.legendChange {
+.fiveYearChange {
   margin-left: auto;
+  font-size: 13px;
   color: var(--text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fades,
+  .typeButton {
+    transition: none;
+  }
 }
 
 .sales {
@@ -127,6 +204,17 @@
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 600;
+}
+
+/* The price range never wraps: if it doesn't fit its column it drops one
+   font size (useFitsWidth) instead. Not clipped: if even that's a little too
+   wide it runs into the card's padding rather than losing digits. */
+.rangeValue {
+  white-space: nowrap;
+}
+
+.stripValueSmall {
+  font-size: 19px;
 }
 
 /* Recent sales toggle and rows: mobile only (HousePricesCard `compact`). */
@@ -258,5 +346,9 @@
   .stripValue {
     margin-top: 0;
     font-size: 17px;
+  }
+
+  .stripValueSmall {
+    font-size: 15px;
   }
 }

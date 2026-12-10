@@ -187,6 +187,47 @@ test.describe("results – layout", () => {
       await expect(page.getByRole("button", { name: "Recent sales" })).toHaveCount(0);
     }
   });
+
+  // Price trend chart: end-of-line labels instead of a key; the buttons under
+  // it highlight one line (others fade), and tapping again shows all.
+  test("price chart: end labels and highlight", async ({ page, baseURL }) => {
+    await openResults(page, baseURL);
+    const prices = page.locator("section", { has: page.getByRole("heading", { name: "House prices" }) });
+    const chart = prices.getByRole("img", { name: /^Median price by property type/ });
+    // Results render once everything has loaded, so the card is final here.
+    // Land Registry sometimes fails under load (the card says so): skip then.
+    test.skip(!(await chart.count()), "No trend chart (Land Registry failed, or too few sales)");
+
+    // One label per plotted type, shown once the lines have drawn, and the
+    // chart's accessible name lists the same end values.
+    const labels = chart.locator("text tspan[font-weight]");
+    await expect(labels.first()).toBeVisible({ timeout: 5000 });
+    const lineCount = await chart.locator(".recharts-line").count();
+    await expect(labels).toHaveCount(lineCount);
+    for (const label of await chart.locator("text:has(tspan[font-weight])").allTextContents()) {
+      expect(label).toMatch(/^(Detached|Semi|Terraced|Flat) £\d+(k|\.\dm)$/);
+    }
+
+    const buttons = prices.getByRole("group", { name: "Highlight a property type" }).getByRole("button");
+    if (lineCount < 2) {
+      await expect(buttons).toHaveCount(0);
+      return;
+    }
+    await expect(buttons).toHaveCount(lineCount);
+    const opacities = () =>
+      chart.locator(".recharts-line").evaluateAll((lines) => lines.map((l) => Number(getComputedStyle(l).opacity)));
+
+    const first = buttons.first();
+    await first.tap();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(async () => (await opacities()).filter((o) => o < 0.5).length).toBe(lineCount - 1);
+    // Highlighting doesn't redraw the lines, so the labels stay.
+    await expect(labels).toHaveCount(lineCount);
+
+    await first.tap();
+    await expect(first).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(async () => (await opacities()).every((o) => o === 1)).toBe(true);
+  });
 });
 
 // ── Home: search bar ────────────────────────────────────────────────────────

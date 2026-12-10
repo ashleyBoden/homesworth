@@ -68,12 +68,16 @@ export function formatPrice(price) {
   return `£${price.toLocaleString("en-GB")}`;
 }
 
-// £95k, £1.2m
+// Compact prices: under £1m as "£95k", £1m and over with one decimal,
+// "£2.4m" (docs/design/mobile/MOBILE.md → Formatting rules). Rounded to the
+// nearest thousand first, so £999,600 is "£1.0m", not "£1000k".
 export function formatPriceShort(price) {
-  if (price >= 1000000) {
-    return `£${Number((price / 1000000).toFixed(1))}m`;
+  if (price === 0) return "£0";
+  const thousands = Math.round(price / 1000);
+  if (thousands >= 1000) {
+    return `£${(thousands / 1000).toFixed(1)}m`;
   }
-  return `£${Math.round(price / 1000)}k`;
+  return `£${thousands}k`;
 }
 
 export function housePriceData(housingData) {
