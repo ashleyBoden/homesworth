@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import useFitsWidth from "../../hooks/useFitsWidth";
 import { formatPrice, formatPriceShort } from "../../utils/prices";
 import PriceTrendChart from "./PriceTrendChart";
 import card from "./ResultCard.module.css";
@@ -29,6 +30,7 @@ export default function HousePricesCard({
 }) {
   const salesId = useId();
   const [salesOpen, setSalesOpen] = useState(false);
+  const [rangeRef, rangeFits] = useFitsWidth();
   const {
     currentPrice,
     priceChange,
@@ -85,6 +87,7 @@ export default function HousePricesCard({
               data={typeTrend}
               types={trendTypes}
               fiveYearChange={fiveYearChange}
+              compact={compact}
             />
 
             {!compact && (
@@ -125,9 +128,20 @@ export default function HousePricesCard({
               <dt className={styles.statLabel}>
                 {compact ? "Range" : "Price range"}
               </dt>
-              <dd className={styles.stripValue}>
+              <dd
+                ref={rangeRef}
+                // useFitsWidth reads data-shrunk to know which size it's measuring.
+                data-shrunk={rangeFits ? undefined : "true"}
+                className={[
+                  styles.stripValue,
+                  styles.rangeValue,
+                  !rangeFits && styles.stripValueSmall,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
                 {priceRange
-                  ? `${formatPriceShort(priceRange.min)} – ${formatPriceShort(priceRange.max)}`
+                  ? `${formatPriceShort(priceRange.min)}${compact ? "–" : " – "}${formatPriceShort(priceRange.max)}`
                   : "No data"}
               </dd>
             </div>
