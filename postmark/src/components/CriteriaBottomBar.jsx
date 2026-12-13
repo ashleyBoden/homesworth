@@ -4,8 +4,9 @@ import { ChevronUp } from "lucide-react";
 import SearchBar from "./SearchBar";
 import WeightSummary from "./WeightSummary";
 import useHistoryLayer from "../hooks/useHistoryLayer";
-import useScrollLock from "../hooks/useScrollLock";
+import useOverlay from "../hooks/useOverlay";
 import { SEARCH_TOP } from "../hooks/useSearchScroll";
+import bar from "./BottomBar.module.css";
 import styles from "./CriteriaBottomBar.module.css";
 
 // Mobile Criteria: a sticky bar with "Summary" and "Search".
@@ -30,28 +31,9 @@ export default function CriteriaBottomBar({ weights }) {
   // worked out once on focus (offsetTop covers iOS panning the visible area).
   const [searchTop, setSearchTop] = useState(SEARCH_TOP);
 
-  useScrollLock(layer != null);
-
-  // The page behind can't be reached with the keyboard or a screen reader.
-  // The bar and its layers are portalled outside #root, so they stay live.
-  useEffect(() => {
-    const root = document.getElementById("root");
-    if (!layer || !root) return undefined;
-    root.inert = true;
-    return () => {
-      root.inert = false;
-    };
-  }, [layer]);
-
-  // Escape closes, unless something inside (e.g. the suggestions) used it.
-  useEffect(() => {
-    if (!layer) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape" && !e.defaultPrevented) closeLayer();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  });
+  // The page behind can't scroll or be reached, and Escape closes. The bar
+  // and its layers are portalled outside #root, so they stay live.
+  useOverlay(layer != null, closeLayer);
 
   // Coming back from search: return focus to the button that opened it.
   const prevLayer = useRef(layer);
@@ -65,26 +47,26 @@ export default function CriteriaBottomBar({ weights }) {
   return createPortal(
     <>
       {summaryOpen && (
-        <div className={styles.dim} aria-hidden="true" onClick={closeLayer} />
+        <div className={bar.dim} aria-hidden="true" onClick={closeLayer} />
       )}
 
       {!searching && (
-        <div className={styles.dock}>
+        <div className={bar.dock}>
           {summaryOpen && (
             <div
               id={panelId}
               role="dialog"
               aria-labelledby={headingId}
-              className={styles.panel}
+              className={bar.panel}
             >
               <WeightSummary weights={weights} headingId={headingId} />
             </div>
           )}
-          <div className={styles.bar}>
+          <div className={bar.bar}>
             <button
               ref={summaryButton}
               type="button"
-              className={styles.summary}
+              className={bar.toggle}
               aria-expanded={summaryOpen}
               aria-controls={summaryOpen ? panelId : undefined}
               onClick={() => (summaryOpen ? closeLayer() : openLayer("summary"))}
@@ -94,7 +76,7 @@ export default function CriteriaBottomBar({ weights }) {
                 size={16}
                 strokeWidth={2.6}
                 aria-hidden="true"
-                className={`${styles.chevron} ${summaryOpen ? styles.chevronOpen : ""}`}
+                className={`${bar.chevron} ${summaryOpen ? bar.chevronOpen : ""}`}
               />
             </button>
             <button
@@ -112,7 +94,7 @@ export default function CriteriaBottomBar({ weights }) {
       {searching && (
         <>
           <div
-            className={`${styles.dim} ${styles.dimLight}`}
+            className={`${bar.dim} ${styles.dimLight}`}
             aria-hidden="true"
             onClick={closeLayer}
           />

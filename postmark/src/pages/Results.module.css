@@ -129,7 +129,8 @@
    beside the postcode. */
 @media (max-width: 900px) {
   .main {
-    padding: 4px 16px 48px;
+    /* Room for the bottom bar, so it never covers the last card. */
+    padding: 4px 16px calc(112px + env(safe-area-inset-bottom));
   }
 
   .titleRow {

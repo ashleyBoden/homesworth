@@ -1,0 +1,128 @@
+/* Mobile Results bottom bar and adjust panel (docs/design/mobile/results.html).
+   The shared bar, panel and dim are in BottomBar.module.css. */
+
+.dock {
+  flex-direction: column-reverse;
+}
+
+/* Live score beside the button. */
+.pill {
+  flex-shrink: 0;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--cta-gradient);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    0 0 22px rgba(225, 29, 116, 0.22),
+    0 10px 26px -8px rgba(147, 51, 234, 0.45);
+}
+
+.panel {
+  max-height: 70vh;
+  max-height: 70dvh;
+  padding: 18px 16px 14px;
+  background: var(--page);
+}
+
+.title {
+  padding: 0 4px;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.subtitle {
+  padding: 2px 4px 0;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.category {
+  padding: 10px 14px 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.categoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconTile {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--tile);
+  color: var(--accent);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.level {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.levelOff {
+  color: var(--text-subtle);
+}
+
+.reset {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: underline;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reset:hover {
+  color: var(--accent-hover);
+}
+
+.reset:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}

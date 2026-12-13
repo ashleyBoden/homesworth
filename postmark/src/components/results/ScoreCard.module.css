@@ -213,8 +213,3 @@
 }
 
 /* Until the bottom bar arrives, the drawer opens from here on mobile too. */
-.compact .adjust {
-  min-height: 44px;
-  margin-top: 14px;
-  font-size: 14px;
-}

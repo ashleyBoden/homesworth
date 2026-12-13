@@ -230,6 +230,144 @@ test.describe("results – layout", () => {
   });
 });
 
+// ── Results: bottom bar + adjust panel ──────────────────────────────────────
+
+const adjustButton = (page) => page.getByRole("button", { name: "Adjust weightings" });
+const adjustPanel = (page) => page.getByRole("dialog", { name: "Adjust weightings" });
+const scorePill = (page) => page.getByTestId("score-pill");
+const ringNumber = (page) =>
+  page
+    .locator("section", { has: page.getByRole("heading", { name: "Homesworth score" }) })
+    .locator('p[aria-hidden="true"] span')
+    .first();
+
+// The real score, as the score card gives it to screen readers ("6.9 out of
+// 10"), while the ring and pill numbers are still counting towards it.
+const finalScore = async (page) => {
+  const text = await page
+    .locator("section", { has: page.getByRole("heading", { name: "Homesworth score" }) })
+    .locator('p:not([aria-hidden="true"])', { hasText: /out of 10|No score/ })
+    .first()
+    .textContent();
+  return text.match(/^\d+\.\d/)?.[0] ?? "–";
+};
+
+// The pill and the ring tween in step, so they agree mid-count too: wait
+// until both have landed on the real score, and return it.
+async function expectScoresAgree(page) {
+  const target = await finalScore(page);
+  await expect
+    .poll(async () => {
+      const [pill, ring] = await Promise.all([scorePill(page).textContent(), ringNumber(page).textContent()]);
+      return `pill ${pill}, ring ${ring}`;
+    })
+    .toBe(`pill ${target}, ring ${target}`);
+  return target;
+}
+
+test.describe("results – adjust panel", () => {
+  test.setTimeout(90_000);
+
+  test("bar never covers the last card; pill matches the ring", async ({ page, baseURL }) => {
+    await openResults(page, baseURL);
+    await expect(adjustButton(page)).toBeVisible();
+    await expect(adjustButton(page)).toHaveAttribute("aria-expanded", "false");
+    // The score card no longer has its own Adjust button on mobile.
+    expect(await adjustButton(page).count()).toBe(1);
+    await expectScoresAgree(page);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const last = await page.locator("main section").last().boundingBox();
+    const barTop = await adjustButton(page).evaluate((el) => el.parentElement.getBoundingClientRect().top);
+    expect(last.y + last.height).toBeLessThanOrEqual(barTop);
+  });
+
+  test("panel: opens, locks the page, levels update the score, reset", async ({ page, baseURL }, testInfo) => {
+    await openResults(page, baseURL);
+    const original = await expectScoresAgree(page);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    const before = await page.evaluate(() => window.scrollY);
+
+    await adjustButton(page).tap();
+    const panel = adjustPanel(page);
+    await expect(panel).toBeVisible();
+    await expect(adjustButton(page)).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("radiogroup")).toHaveCount(6);
+    await expect(panel.getByText("Your score updates as you go.")).toBeVisible();
+
+    // The page behind doesn't scroll and can't be reached.
+    expect(await page.evaluate(() => document.getElementById("root").inert)).toBe(true);
+    expect(await page.evaluate(() => document.body.style.position)).toBe("fixed");
+
+    await checkPage(page, testInfo, "results-adjust");
+
+    // Every level Off but House prices: the score becomes the House prices
+    // score, and the pill, ring and announcement all agree.
+    const prices = panel.getByRole("radiogroup", { name: "House prices" });
+    for (const group of await panel.getByRole("radiogroup").all()) {
+      await group.getByRole("radio", { name: "Off" }).tap();
+    }
+    await prices.getByRole("radio", { name: "Top" }).tap();
+    await expect(prices.getByRole("radio", { name: "Top" })).toHaveAttribute("aria-checked", "true");
+    const changed = await expectScoresAgree(page);
+    if (changed !== "–") await expect(panel.getByText(`Score ${changed} out of 10`)).toBeAttached();
+
+    // Arrow keys move between levels.
+    await prices.getByRole("radio", { name: "Top" }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(prices.getByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
+    await expect(prices.getByRole("radio", { name: "High" })).toBeFocused();
+
+    await panel.getByRole("button", { name: "Reset to defaults" }).tap();
+    await expect(prices.getByRole("radio", { name: "High" })).toHaveAttribute("aria-checked", "true");
+    await expect(panel.getByRole("radiogroup", { name: "Commute" }).getByRole("radio", { name: "Top" })).toHaveAttribute(
+      "aria-checked",
+      "true"
+    );
+    expect(await expectScoresAgree(page)).toBe(original);
+
+    // Closing puts the page back where it was.
+    await adjustButton(page).tap();
+    await expect(panel).toHaveCount(0);
+    await expect(adjustButton(page)).toHaveAttribute("aria-expanded", "false");
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test("panel closes on the dimmed page, Escape and the back gesture", async ({ page, baseURL }) => {
+    const postcode = await openResults(page, baseURL);
+    const path = new URL(page.url()).pathname;
+
+    await adjustButton(page).tap();
+    await expect(adjustPanel(page)).toBeVisible();
+    await page.mouse.click(20, 20); // the dimmed page above the panel
+    await expect(adjustPanel(page)).toHaveCount(0);
+    expect(await page.evaluate(() => document.getElementById("root").inert)).toBe(false);
+
+    await adjustButton(page).tap();
+    await expect(adjustPanel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(adjustPanel(page)).toHaveCount(0);
+
+    await adjustButton(page).tap();
+    await expect(adjustPanel(page)).toBeVisible();
+    await page.goBack();
+    await expect(adjustPanel(page)).toHaveCount(0);
+    expect(new URL(page.url()).pathname).toBe(path);
+    // Still showing the results, not loading them again.
+    await expect(page.locator("h1", { hasText: postcode })).toBeVisible();
+    await expect(page.getByText("Scoring your postcode...")).toHaveCount(0);
+  });
+
+  test("desktop: no bottom bar, the score card's button opens the drawer", async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openResults(page, baseURL);
+    await expect(scorePill(page)).toHaveCount(0);
+    await adjustButton(page).click();
+    await expect(page.getByRole("dialog", { name: "Adjust weightings" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
+  });
+});
+
 // ── Home: search bar ────────────────────────────────────────────────────────
 // Suggestions are mocked so the layout is the same on every run.
 
