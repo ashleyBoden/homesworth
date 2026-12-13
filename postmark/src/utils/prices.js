@@ -10,6 +10,9 @@ export const PROPERTY_TYPES = {
   "flat-maisonette": "Flat",
 };
 
+// Trend series used when no single property type has enough sales.
+export const ALL_SALES = "All sales";
+
 // Price trend chart: sales a type needs in a year before that year is plotted,
 // and plotted years a type needs before it is shown at all.
 const MIN_SALES_PER_POINT = 5;
@@ -64,6 +67,35 @@ function getMostCommonType(items) {
   return Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0];
 }
 
+// Postcode in "NG20 0AB" form, or null.
+function normalisePostcode(postcode) {
+  const compact = postcode?.toUpperCase().replace(/\s+/g, "");
+  if (!compact || compact.length < 5) return null;
+  return `${compact.slice(0, -3)} ${compact.slice(-3)}`;
+}
+
+// How near a sale is to the searched postcode, nearest first: same postcode,
+// same street, same sector ("NG20 0"), same district ("NG20"), anywhere else.
+// A street only counts within the same district, since names like
+// "Derby Road" repeat across a town.
+function closenessRank(sale, target) {
+  const salePostcode = normalisePostcode(sale.postcode);
+  if (!target.postcode || !salePostcode) return 4;
+  if (salePostcode === target.postcode) return 0;
+
+  const [outward, inward] = target.postcode.split(" ");
+  const [saleOutward, saleInward] = salePostcode.split(" ");
+  if (saleOutward !== outward) return 4;
+  if (
+    target.street &&
+    sale.street?.toUpperCase() === target.street.toUpperCase()
+  ) {
+    return 1;
+  }
+  if (saleInward[0] === inward[0]) return 2;
+  return 3;
+}
+
 export function formatPrice(price) {
   return `£${price.toLocaleString("en-GB")}`;
 }
@@ -80,7 +112,13 @@ export function formatPriceShort(price) {
   return `£${thousands}k`;
 }
 
-export function housePriceData(housingData) {
+// `search` describes the searched postcode, so recent sales can be sorted
+// nearest first, and whether even the widest search had too few sales
+// (see getLandRegistryData).
+export function housePriceData(
+  housingData,
+  { postcode, street, belowThreshold = false } = {},
+) {
   const years = getLast5Years();
   const itemsByYear = housingData
     ? housingData.map((yearData) => yearData.result.items ?? [])
@@ -118,13 +156,17 @@ export function housePriceData(housingData) {
     price: item.pricePaid,
     type: propertyType(item),
     date: transactionDate(item),
+    postcode: item.propertyAddress?.postcode,
+    street: item.propertyAddress?.street,
   }));
 
   const mostCommonType = getMostCommonType(itemsByYear.flat());
 
+  const target = { postcode: normalisePostcode(postcode), street };
   const recentSales = allTransactions
     .filter((sale) => sale.date)
-    .sort((a, b) => b.date - a.date)
+    .map((sale) => ({ ...sale, rank: closenessRank(sale, target) }))
+    .sort((a, b) => a.rank - b.rank || b.date - a.date)
     .slice(0, 4)
     .map((sale) => ({
       ...sale,
@@ -149,10 +191,31 @@ export function housePriceData(housingData) {
     return row;
   });
   // Types with too few plotted years don't show a trend, so leave them out.
-  const trendTypes = Object.values(PROPERTY_TYPES).filter(
+  let trendTypes = Object.values(PROPERTY_TYPES).filter(
     (type) =>
       typeTrend.filter((row) => row[type] != null).length >= MIN_PLOTTED_YEARS,
   );
+
+  // Enough sales overall but too few of any one type: plot all sales as one
+  // line instead. Years under MIN_SALES_PER_POINT are gaps, unless that would
+  // leave no points at all, in which case every year with a sale is plotted.
+  if (trendTypes.length === 0 && !belowThreshold) {
+    const yearPrices = itemsByYear.map((items) =>
+      items.map((item) => item.pricePaid),
+    );
+    const anyFullYear = yearPrices.some(
+      (prices) => prices.length >= MIN_SALES_PER_POINT,
+    );
+    const minPerPoint = anyFullYear ? MIN_SALES_PER_POINT : 1;
+    typeTrend.forEach((row, index) => {
+      const prices = yearPrices[index] ?? [];
+      row[ALL_SALES] = prices.length >= minPerPoint ? median(prices) : null;
+      row.counts[ALL_SALES] = prices.length;
+    });
+    if (typeTrend.some((row) => row[ALL_SALES] != null)) {
+      trendTypes = [ALL_SALES];
+    }
+  }
 
   // Sales in the 12 months up to today. Each yearly request is capped at the
   // page size, so if a year in that window hit the cap the count is a minimum.
@@ -186,5 +249,6 @@ export function housePriceData(housingData) {
     salesPastYear: pastYearSales.length,
     salesCapped,
     priceRange,
+    belowThreshold,
   };
 }

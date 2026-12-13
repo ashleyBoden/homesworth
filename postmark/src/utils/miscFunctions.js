@@ -31,19 +31,12 @@ function toTitleCase(string) {
   return splitBySpace.join(" ");
 }
 
-export function areaToUseOnHousePriceCard(
-  areaUsed,
-  locality,
-  district,
-  fallbackDistrict,
-) {
-  if (areaUsed == "locality") {
-    return `${toTitleCase(locality)} area`;
-  } else if (district != undefined) {
-    return `${toTitleCase(district)} area`;
-  }
-
-  return `${toTitleCase(fallbackDistrict)} (district-wide)`;
+// Names the area the house prices card's sales actually came from, which can
+// be wider than the postcode's own area (see getLandRegistryData).
+export function areaToUseOnHousePriceCard(areaUsed, areaName) {
+  if (!areaName) return "No sales found";
+  const suffix = areaUsed === "admin_district" ? " (district-wide)" : "";
+  return `Based on sales in ${toTitleCase(areaName)}${suffix}`;
 }
 
 export function areaToUseAsHeader(

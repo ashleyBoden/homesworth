@@ -43,6 +43,7 @@ export default function HousePricesCard({
     salesPastYear,
     salesCapped,
     priceRange,
+    belowThreshold,
   } = stats ?? {};
 
   return (
@@ -87,6 +88,7 @@ export default function HousePricesCard({
               data={typeTrend}
               types={trendTypes}
               fiveYearChange={fiveYearChange}
+              belowThreshold={belowThreshold}
               compact={compact}
             />
 

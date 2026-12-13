@@ -49,12 +49,21 @@ export default function Results({ criteria, setCriteria }) {
   const [landRegistryLocality, setLandRegistryLocality] = useState(null);
   const [landRegistryDistrict, setLandRegistryDistrict] = useState(null);
   const [landRegistryStreetName, setLandRegistryStreetName] = useState(null);
+  const [priceAreaName, setPriceAreaName] = useState(null);
+  const [priceBelowThreshold, setPriceBelowThreshold] = useState(false);
   const [areaUsed, setAreaUsed] = useState(null);
   // Memoised so changing the weights doesn't hand the charts new data and
   // restart their line animations.
   const housePriceStats = useMemo(
-    () => (priceData ? housePriceData(priceData) : null),
-    [priceData],
+    () =>
+      priceData
+        ? housePriceData(priceData, {
+            postcode: formatPostcode(postcode),
+            street: landRegistryStreetName,
+            belowThreshold: priceBelowThreshold,
+          })
+        : null,
+    [priceData, postcode, landRegistryStreetName, priceBelowThreshold],
   );
   const { currentPrice, priceChange } = housePriceStats || {};
 
@@ -94,7 +103,6 @@ export default function Results({ criteria, setCriteria }) {
           landRegistryCovered
             ? getLandRegistryData(
                 formatPostcode(postcode),
-                postcodeData?.result?.admin_ward.toUpperCase(),
                 postcodeData?.result?.admin_district.toUpperCase(),
                 years,
               )
@@ -117,6 +125,8 @@ export default function Results({ criteria, setCriteria }) {
           setLandRegistryDistrict(landRegistryData?.district);
           setLandRegistryStreetName(landRegistryData?.streetName);
           setAreaUsed(landRegistryData?.areaUsed);
+          setPriceAreaName(landRegistryData?.areaName);
+          setPriceBelowThreshold(Boolean(landRegistryData?.belowThreshold));
         } else {
           console.error("Land Registry error: ", landRegistryResult.reason);
           setLandRegistryFailed(true);
@@ -295,7 +305,7 @@ export default function Results({ criteria, setCriteria }) {
               compact={isMobile}
               className={`${styles.span8} ${styles.hero}`}
               stats={housePriceStats}
-              source={`HM Land Registry · ${areaToUseOnHousePriceCard(areaUsed, landRegistryLocality, landRegistryDistrict, postcodeIODistrict)}`}
+              source={`HM Land Registry · ${areaToUseOnHousePriceCard(areaUsed, priceAreaName)}`}
               unavailableMessage={housePricesUnavailable}
             />
             <ScoreCard

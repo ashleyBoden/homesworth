@@ -9,7 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
-import { formatPrice, formatPriceShort } from "../../utils/prices";
+import { ALL_SALES, formatPrice, formatPriceShort } from "../../utils/prices";
 import card from "./ResultCard.module.css";
 import styles from "./HousePricesCard.module.css";
 
@@ -18,6 +18,7 @@ const TYPE_COLOURS = {
   "Semi-detached": "#EC4899",
   Terraced: "#FB923C",
   Flat: "#0E7490",
+  [ALL_SALES]: "#475569",
 };
 
 // Names in the end-of-line labels, where space is tight.
@@ -26,6 +27,7 @@ const SHORT_NAMES = {
   "Semi-detached": "Semi",
   Terraced: "Terraced",
   Flat: "Flat",
+  [ALL_SALES]: "All",
 };
 
 // Chart geometry. Set explicitly (not left to Recharts' defaults) so the end
@@ -183,6 +185,7 @@ export default function PriceTrendChart({
   data,
   types,
   fiveYearChange,
+  belowThreshold = false,
   compact = false,
 }) {
   const [highlighted, setHighlighted] = useState(null);
@@ -227,13 +230,15 @@ export default function PriceTrendChart({
 
   return (
     <div className={styles.chart}>
-      {types.length === 0 ? (
+      {/* The message is for areas where even the widest search had too few
+          sales; housePriceData plots all sales together otherwise. */}
+      {belowThreshold || types.length === 0 ? (
         <p className={card.unavailable}>Not enough sales to show a trend.</p>
       ) : (
         <>
           <div
             role="img"
-            aria-label={`Median price by property type, ${first} to ${last}: ${summary}`}
+            aria-label={`${types[0] === ALL_SALES ? "Median price" : "Median price by property type"}, ${first} to ${last}: ${summary}`}
           >
             <ResponsiveContainer width="100%" height={height}>
               <LineChart data={data} margin={MARGIN}>
