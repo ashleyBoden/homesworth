@@ -93,11 +93,14 @@
     box-shadow 0.2s ease;
 }
 
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 0 0 1px var(--border),
-    0 14px 30px -14px rgba(147, 51, 234, 0.3);
+/* Only where hovering is real: on touch, :hover sticks after a tap. */
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 14px 30px -14px rgba(147, 51, 234, 0.3);
+  }
 }
 
 .cardText {
@@ -213,6 +216,7 @@
 }
 
 .sources {
+  list-style: none;
   margin-top: 20px;
 }
 
@@ -271,40 +275,182 @@
   margin-top: 24px;
 }
 
-@media (max-width: 860px) {
+/* Mobile (docs/design/mobile/how-it-works.html): left-aligned hero, and the
+   steps and sources each become one card with divider rows. */
+@media (max-width: 900px) {
+  .main {
+    padding: 24px 20px 40px;
+  }
+
+  .hero {
+    text-align: left;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .heading {
+    margin-top: 10px;
+    font-size: 34px;
+    line-height: 1.08;
+  }
+
+  .lead {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .section {
+    margin-top: 40px;
+  }
+
+  .sectionHeading {
+    font-size: 24px;
+  }
+
+  .body {
+    margin-top: 10px;
+    font-size: 15px;
+  }
+
   .grid3,
   .grid2 {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 768px) {
-  .main {
-    padding: 32px 20px 80px;
+  .scoreSection {
+    gap: 16px;
   }
 
-  .heading {
-    font-size: 40px;
+  /* One card per list: rows lose their own card look and get dividers. */
+  .steps,
+  .sources {
+    gap: 0;
+    margin-top: 14px;
+    background: var(--surface);
+    border-radius: var(--radius-card-lg);
+    box-shadow: 0 0 0 1px var(--border);
   }
 
-  .lead {
+  .steps > .card,
+  .sources > .card {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .steps > .card:last-child,
+  .sources > .card:last-child {
+    border-bottom: none;
+  }
+
+  /* The list fades up as one card; its rows don't animate on their own. */
+  .listIn {
+    animation: fadeUp 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Zero duration rather than animation: none. Changing the animation name
+     restarts it, so crossing the breakpoint would replay the entrance and
+     briefly hide the rows. */
+  .listIn > .in {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .steps > .card {
+    display: flex;
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .stepNumber {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+  }
+
+  .cardTitle {
+    margin-top: 0;
+    font-size: 18px;
+  }
+
+  .cardText {
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .example {
+    padding: 18px 20px;
+  }
+
+  .exampleLabel {
+    font-size: 12px;
+  }
+
+  .exampleList {
+    margin-top: 12px;
+  }
+
+  .exampleTotal {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .exampleTotalScore {
+    font-size: 30px;
+  }
+
+  .sourcesIntro {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .sourceCard {
+    padding: 16px 18px;
+  }
+
+  .sourceHead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .sourceName {
     font-size: 17px;
   }
 
-  .section {
-    margin-top: 56px;
+  .sourceCovers {
+    margin-top: 0;
+    font-size: 13px;
+    text-align: right;
   }
 
-  .sectionHeading {
-    font-size: 26px;
+  .sourceCard .cardText {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .coverage {
+    margin-top: 14px;
+    padding: 14px 16px;
+    line-height: 1.5;
   }
 
   .cta {
-    margin-top: 64px;
-    padding: 36px 20px;
+    margin-top: 40px;
+    padding: 28px 20px;
   }
 
   .ctaHeading {
-    font-size: 28px;
+    font-size: 26px;
+  }
+
+  .cta > :last-child {
+    margin-top: 20px;
   }
 }

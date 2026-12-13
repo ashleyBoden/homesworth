@@ -5,7 +5,7 @@ import styles from "./HowItWorks.module.css";
 const STEPS = [
   {
     title: "Tell us what matters",
-    text: "Use the sliders to say how much each category counts, or skip it and use our defaults.",
+    text: "Set how much each category counts, from Off to Top, or skip it and use our defaults.",
   },
   {
     title: "Search a postcode",
@@ -68,14 +68,16 @@ export default function HowItWorks({ setCriteria }) {
 
         <section className={styles.section}>
           <h2 className={`${styles.sectionHeading} ${styles.in}`}>Three steps</h2>
-          <ol className={`${styles.grid3} ${styles.steps}`}>
+          <ol className={`${styles.grid3} ${styles.steps} ${styles.listIn}`}>
             {STEPS.map((step, i) => (
               <li key={step.title} className={`${styles.card} ${styles.in} ${DELAYS[i]}`}>
                 <span className={styles.stepNumber} aria-hidden="true">
                   {i + 1}
                 </span>
-                <h3 className={styles.cardTitle}>{step.title}</h3>
-                <p className={styles.cardText}>{step.text}</p>
+                <div>
+                  <h3 className={styles.cardTitle}>{step.title}</h3>
+                  <p className={styles.cardText}>{step.text}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -87,7 +89,8 @@ export default function HowItWorks({ setCriteria }) {
             <p className={styles.body}>
               Each category gets its own score out of 10 from the data for that
               postcode. Your overall score is an average of those, weighted by
-              your sliders, so the things you care about most count the most.
+              the levels you set, so the things you care about most count the
+              most.
             </p>
             <p className={styles.body}>
               If some data isn't available for a postcode, we score what we can
@@ -123,18 +126,20 @@ export default function HowItWorks({ setCriteria }) {
           <p className={`${styles.sourcesIntro} ${styles.in}`}>
             All free, public data. Nothing about you is stored.
           </p>
-          <div className={`${styles.grid2} ${styles.sources}`}>
+          <ul className={`${styles.grid2} ${styles.sources} ${styles.listIn}`}>
             {SOURCES.map((source, i) => (
-              <div
+              <li
                 key={source.name}
                 className={`${styles.card} ${styles.sourceCard} ${styles.in} ${DELAYS[i % 2]}`}
               >
-                <h3 className={styles.sourceName}>{source.name}</h3>
-                <p className={styles.sourceCovers}>{source.covers}</p>
+                <div className={styles.sourceHead}>
+                  <h3 className={styles.sourceName}>{source.name}</h3>
+                  <p className={styles.sourceCovers}>{source.covers}</p>
+                </div>
                 <p className={styles.cardText}>{source.text}</p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
           <p className={`${styles.coverage} ${styles.in}`}>
             <strong>Coverage:</strong> house price data covers England and Wales
             only, so postcodes in Scotland and Northern Ireland are scored on the
