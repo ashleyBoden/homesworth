@@ -94,6 +94,33 @@
   color: var(--text);
 }
 
+.notFound {
+  max-width: 640px;
+  margin: 48px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.notFoundTitle {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.notFoundSearched {
+  margin-bottom: 16px;
+  font-size: 18px;
+  color: var(--text-subtle);
+}
+
+.notFoundSearched strong {
+  color: var(--text);
+}
+
 .loadingContainer {
   display: flex;
   flex-direction: column;
@@ -131,6 +158,18 @@
   .main {
     /* Room for the bottom bar, so it never covers the last card. */
     padding: 4px 16px calc(112px + env(safe-area-inset-bottom));
+  }
+
+  .notFound {
+    margin-top: 24px;
+  }
+
+  .notFoundTitle {
+    font-size: 28px;
+  }
+
+  .notFoundSearched {
+    font-size: 16px;
   }
 
   .titleRow {

@@ -24,6 +24,7 @@ import SchoolsCard from "../components/results/SchoolsCard";
 import AmenitiesCard from "../components/results/AmenitiesCard";
 import CrimeCard from "../components/results/CrimeCard";
 import ResultsBottomBar from "../components/results/ResultsBottomBar";
+import SearchBar from "../components/SearchBar";
 import {
   areaToUseOnHousePriceCard,
   areaToUseAsHeader,
@@ -39,6 +40,7 @@ export default function Results({ criteria, setCriteria }) {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [locationData, setLocationData] = useState(null);
   const [error, setError] = useState(null);
+  const [notFound, setNotFound] = useState(false);
   const [postcodeIOLocality, setPostcodeIOLocality] = useState(null);
   const [postcodeIODistrict, setPostcodeIODistrict] = useState(null);
   const [postcodeIOCounty, setPostcodeIOCounty] = useState(null);
@@ -132,7 +134,8 @@ export default function Results({ criteria, setCriteria }) {
         });
       } catch (err) {
         console.error("fetchAll error: ", err);
-        setError(err.message);
+        if (err.notFound) setNotFound(true);
+        else setError(err.message);
       }
     };
 
@@ -241,7 +244,21 @@ export default function Results({ criteria, setCriteria }) {
 
   return (
     <main className={`${styles.main} ${styles.page}`}>
-      {error ? (
+      {notFound ? (
+        <section className={styles.notFound} aria-labelledby="not-found-title">
+          <h1 id="not-found-title" className={styles.notFoundTitle}>
+            We couldn't find that postcode
+          </h1>
+          <p className={styles.notFoundSearched}>
+            You searched for <strong>{postcode.toUpperCase()}</strong>
+          </p>
+          <SearchBar
+            defaultQuery={postcode.toUpperCase()}
+            autoFocus={!isMobile}
+            scrollOnFocus={isMobile}
+          />
+        </section>
+      ) : error ? (
         <p className={styles.error} role="alert">
           {error}
         </p>
