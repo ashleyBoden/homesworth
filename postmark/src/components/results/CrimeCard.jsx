@@ -31,10 +31,17 @@ function EdgeTick({ x, y, payload, index }) {
   );
 }
 
+// Under 0.5 a month would round to 0, which reads as "no crime".
+function formatAverage(average) {
+  const rounded = Math.round(average);
+  return rounded === 0 && average > 0 ? "<1" : rounded.toLocaleString("en-GB");
+}
+
 export default function CrimeCard({
-  total,
-  month,
+  average,
   mostCommonCategory,
+  sampled,
+  missing = 0,
   trend,
   unavailableMessage,
   className = "",
@@ -61,8 +68,8 @@ export default function CrimeCard({
         <>
           <div className={styles.stats}>
             <div>
-              <p className={card.label}>Crimes, {formatMonthShort(month)}</p>
-              <p className={styles.total}>{total}</p>
+              <p className={card.label}>Average crimes a month</p>
+              <p className={styles.total}>{formatAverage(average)}</p>
             </div>
             <div>
               <p className={card.label}>Most common</p>
@@ -73,13 +80,18 @@ export default function CrimeCard({
               </p>
             </div>
           </div>
+          <p className={styles.note}>
+            Based on {sampled} months sampled across the last year
+            {missing > 0 &&
+              ` · ${missing} ${missing === 1 ? "month" : "months"} unavailable`}
+          </p>
 
           {trend.length >= 2 && (
             <>
               <div
                 className={styles.chart}
                 role="img"
-                aria-label={`Monthly crime in this area, ${formatMonthShort(first)} to ${formatMonthShort(last)}, compared with the England and Wales average of ${ENGLAND_WALES_MONTHLY_CRIME_AVERAGE} a month. Excludes anti-social behaviour.`}
+                aria-label={`Monthly crime in this area, sampled quarterly from ${formatMonthShort(first)} to ${formatMonthShort(last)}, compared with the England and Wales average of ${ENGLAND_WALES_MONTHLY_CRIME_AVERAGE} a month. Excludes anti-social behaviour.`}
               >
                 <ResponsiveContainer width="100%" height={150}>
                   <LineChart
@@ -98,7 +110,7 @@ export default function CrimeCard({
                     <YAxis hide domain={[0, "auto"]} />
                     <Tooltip
                       labelFormatter={formatMonthShort}
-                      formatter={(value) => [value, "Crimes"]}
+                      formatter={(value) => [value ?? "Unavailable", "Crimes"]}
                       contentStyle={{
                         borderRadius: 12,
                         border: "1px solid #F6E6DC",
@@ -117,7 +129,11 @@ export default function CrimeCard({
                       dataKey="total"
                       stroke="#7C3AED"
                       strokeWidth={3}
-                      dot={false}
+                      // Dots, because a sampled month next to a gap would
+                      // otherwise have no line to show it.
+                      dot={{ r: 3, fill: "#7C3AED", strokeWidth: 0 }}
+                      // A month that couldn't be loaded is a gap, not a zero.
+                      connectNulls={false}
                       // Draws left to right once the card has faded in.
                       isAnimationActive={!reducedMotion}
                       animationBegin={450}

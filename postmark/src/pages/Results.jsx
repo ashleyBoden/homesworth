@@ -8,7 +8,7 @@ import { OverpassAPI, OverpassNearbyAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
 import { getLast5Years, housePriceData } from "../utils/prices";
 import { formatPostcode } from "../utils/formatting";
-import { crimeTrend, processCrimeData } from "../utils/crime";
+import { crimeTrend, summariseCrimeMonths } from "../utils/crime";
 import {
   landRegistryUncoveredCountries,
   unavailableMessages,
@@ -67,13 +67,17 @@ export default function Results({ criteria, setCriteria }) {
   );
   const { currentPrice, priceChange } = housePriceStats || {};
 
-  // [{ month, crimes }] for the last 12 published months, oldest first.
+  // [{ month, crimes }] for 4 months sampled quarterly over the last year,
+  // oldest first; `crimes` is null for a month that couldn't be loaded.
   const [crimeMonths, setCrimeMonths] = useState(null);
-  const latestCrimeMonth = crimeMonths?.at(-1);
-  const crimeStats = latestCrimeMonth
-    ? processCrimeData(latestCrimeMonth.crimes)
-    : null;
-  const { total, mostCommonCategory } = crimeStats || {};
+  const crimeSummary = useMemo(
+    () => summariseCrimeMonths(crimeMonths),
+    [crimeMonths],
+  );
+  // Average monthly count across the sampled months; null (unscored) when
+  // there's no crime data for the area, as before.
+  const total =
+    crimeSummary && !crimeSummary.empty ? crimeSummary.average : null;
   const crimeTrendData = useMemo(() => crimeTrend(crimeMonths), [crimeMonths]);
 
   const [commuteData, setCommuteData] = useState(null);
@@ -217,11 +221,14 @@ export default function Results({ criteria, setCriteria }) {
         ? unavailableMessages.housePrices.noData
         : null;
 
-  const crimeUnavailable = crimeFailed
-    ? unavailableMessages.crime.failed
-    : total == null
-      ? unavailableMessages.crime.noData
-      : null;
+  // Too few sampled months loaded counts as a failure; months that loaded but
+  // were all empty mean there's no data for the area.
+  const crimeUnavailable =
+    crimeFailed || (crimeMonths && !crimeSummary)
+      ? unavailableMessages.crime.failed
+      : !crimeSummary || crimeSummary.empty
+        ? unavailableMessages.crime.noData
+        : null;
 
   const areaName = areaToUseAsHeader(
     landRegistryStreetName,
@@ -343,9 +350,10 @@ export default function Results({ criteria, setCriteria }) {
             />
             <CrimeCard
               className={styles.span6}
-              total={total}
-              month={latestCrimeMonth?.month}
-              mostCommonCategory={mostCommonCategory}
+              average={total}
+              mostCommonCategory={crimeSummary?.mostCommonCategory}
+              sampled={crimeSummary?.sampled}
+              missing={crimeSummary?.missing}
               trend={crimeTrendData}
               unavailableMessage={crimeUnavailable}
             />
