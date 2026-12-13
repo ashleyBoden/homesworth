@@ -197,27 +197,32 @@ export default function ScoreCard({
         </>
       )}
 
-      <button
-        type="button"
-        className={styles.adjust}
-        aria-haspopup="dialog"
-        onClick={() => setDrawerOpen(true)}
-      >
-        <SlidersHorizontal size={16} strokeWidth={2.2} aria-hidden="true" />
-        Adjust weightings
-      </button>
+      {/* On mobile the bottom bar (ResultsBottomBar) adjusts the weights. */}
+      {!compact && (
+        <>
+          <button
+            type="button"
+            className={styles.adjust}
+            aria-haspopup="dialog"
+            onClick={() => setDrawerOpen(true)}
+          >
+            <SlidersHorizontal size={16} strokeWidth={2.2} aria-hidden="true" />
+            Adjust weightings
+          </button>
 
-      <WeightsDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        shownScore={shownScore}
-        score={overallScore}
-        weights={weights}
-        onWeightChange={(id, value) =>
-          onWeightsChange({ ...weights, [id]: value })
-        }
-        onReset={() => onWeightsChange(DEFAULT_CRITERIA.weights)}
-      />
+          <WeightsDrawer
+            open={drawerOpen}
+            onClose={() => setDrawerOpen(false)}
+            shownScore={shownScore}
+            score={overallScore}
+            weights={weights}
+            onWeightChange={(id, value) =>
+              onWeightsChange({ ...weights, [id]: value })
+            }
+            onReset={() => onWeightsChange(DEFAULT_CRITERIA.weights)}
+          />
+        </>
+      )}
     </section>
   );
 }

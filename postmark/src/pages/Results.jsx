@@ -23,6 +23,7 @@ import CommutingCard from "../components/results/CommutingCard";
 import SchoolsCard from "../components/results/SchoolsCard";
 import AmenitiesCard from "../components/results/AmenitiesCard";
 import CrimeCard from "../components/results/CrimeCard";
+import ResultsBottomBar from "../components/results/ResultsBottomBar";
 import {
   areaToUseOnHousePriceCard,
   areaToUseAsHeader,
@@ -191,6 +192,8 @@ export default function Results({ criteria, setCriteria }) {
     criteria,
   );
 
+  const setWeights = (weights) => setCriteria({ ...criteria, weights });
+
   const housePricesUnavailable = landRegistryUncoveredCountries.includes(
     country,
   )
@@ -284,9 +287,7 @@ export default function Results({ criteria, setCriteria }) {
               overallScore={scores.overallScore}
               categories={scores.categories}
               weights={criteria.weights}
-              onWeightsChange={(weights) =>
-                setCriteria({ ...criteria, weights })
-              }
+              onWeightsChange={setWeights}
             />
             <GettingAroundCard
               compact={isMobile}
@@ -322,6 +323,14 @@ export default function Results({ criteria, setCriteria }) {
               unavailableMessage={crimeUnavailable}
             />
           </div>
+
+          {isMobile && (
+            <ResultsBottomBar
+              overallScore={scores.overallScore}
+              weights={criteria.weights}
+              onWeightsChange={setWeights}
+            />
+          )}
         </>
       )}
     </main>
