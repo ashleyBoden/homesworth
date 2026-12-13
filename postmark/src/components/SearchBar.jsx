@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MapPin } from "lucide-react";
 import { getPostcodeSuggestions } from "../api/postcodeAPI";
+import useSearchScroll from "../hooks/useSearchScroll";
 import styles from "./SearchBar.module.css";
 
 const MAX_SUGGESTIONS = 3;
@@ -24,17 +25,36 @@ function splitMatch(postcode, query) {
   return { head: postcode.slice(0, k), tail: postcode.slice(k) };
 }
 
-export default function SearchBar({ onSubmit, autoFocus = false }) {
+// Props:
+//  - defaultQuery / onQueryChange: start from, and report, the typed text, so
+//    a parent can keep it when the bar closes.
+//  - scrollOnFocus: on focus, scroll the page once so the bar sits near the
+//    top of the screen, clear of the on-screen keyboard (mobile). The page
+//    gets room at the bottom for this while the bar is shown.
+//  - onFocus: called when the input is focused (e.g. to place an overlay).
+export default function SearchBar({
+  onSubmit,
+  autoFocus = false,
+  defaultQuery = "",
+  onQueryChange,
+  scrollOnFocus = false,
+  onFocus,
+}) {
   const navigate = useNavigate();
   const baseId = useId();
   const inputId = `${baseId}-postcode`;
   const listId = `${baseId}-list`;
   const optionId = (i) => `${baseId}-option-${i}`;
 
-  const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
+  const [query, setQuery] = useState(defaultQuery);
+  // The suggestions, and the query they were fetched for.
+  const [results, setResults] = useState({ query: "", list: [] });
   const [active, setActive] = useState(-1);
   const [closed, setClosed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const formRef = useRef(null);
+  const barRef = useRef(null);
+  const inputRef = useRef(null);
 
   const trimmed = query.trim();
 
@@ -46,9 +66,9 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
         const result = await getPostcodeSuggestions(trimmed, {
           signal: controller.signal,
         });
-        setSuggestions(result.slice(0, MAX_SUGGESTIONS));
+        setResults({ query: trimmed, list: result.slice(0, MAX_SUGGESTIONS) });
       } catch (err) {
-        if (err.name !== "AbortError") setSuggestions([]);
+        if (err.name !== "AbortError") setResults({ query: trimmed, list: [] });
       }
     }, DEBOUNCE_MS);
     return () => {
@@ -57,8 +77,13 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
     };
   }, [trimmed]);
 
+  // A complete postcode hides the list. It stays hidden until results for
+  // the new query arrive (e.g. after deleting a character), rather than
+  // briefly reopening with the one old match and then growing again.
+  const suggestions = results.list;
   const exactMatch =
-    suggestions.length === 1 && normalise(suggestions[0]) === normalise(query);
+    suggestions.length === 1 &&
+    normalise(suggestions[0]) === normalise(results.query);
   const visible =
     !closed && trimmed.length >= MIN_QUERY_LENGTH && !exactMatch
       ? suggestions
@@ -66,8 +91,23 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
   const open = visible.length > 0;
   const activeIndex = open && active < visible.length ? active : -1;
 
+  // Once per focus, scroll the bar up near the top of the screen.
+  const scrollIntoPlace = useSearchScroll(barRef, scrollOnFocus);
+
+  // Tapping anywhere outside the search dismisses the keyboard (iOS doesn't
+  // always do this itself). The search bar stays open.
+  useEffect(() => {
+    if (!focused) return undefined;
+    const onPointerDown = (e) => {
+      if (!formRef.current?.contains(e.target)) inputRef.current?.blur();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [focused]);
+
   const pick = (postcode) => {
     setQuery(postcode);
+    onQueryChange?.(postcode);
     setClosed(true);
     setActive(-1);
   };
@@ -83,6 +123,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
       input.setSelectionRange(selectionStart, selectionEnd);
     }
     setQuery(upper);
+    onQueryChange?.(upper);
     setClosed(false);
     setActive(-1);
   };
@@ -112,22 +153,74 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
     else navigate("/results", { state: { postcode: trimmed } });
   };
 
+  // Suggestions sit inside the same card, below the input.
+  const suggestionsList = open && (
+    <div className={styles.drop}>
+      <ul
+        id={listId}
+        role="listbox"
+        aria-label="Postcode suggestions"
+        className={styles.list}
+      >
+        {visible.map((postcode, i) => {
+          const { head, tail } = splitMatch(postcode, query);
+          return (
+            <li
+              key={postcode}
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === activeIndex}
+              className={`${styles.option} ${i === activeIndex ? styles.optionActive : ""}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => pick(postcode)}
+            >
+              <MapPin
+                size={16}
+                strokeWidth={2}
+                className={styles.pin}
+                aria-hidden="true"
+              />
+              <span>
+                <strong className={styles.head}>{head}</strong>
+                {tail}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className={styles.keys} aria-hidden="true">
+        ↑ ↓ to move · Enter to choose
+      </p>
+    </div>
+  );
+
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
       <label htmlFor={inputId} className={styles.srOnly}>
         Postcode
       </label>
-      <div className={styles.bar}>
+      <div ref={barRef} className={styles.bar}>
         <div className={styles.row}>
           <input
+            ref={inputRef}
             id={inputId}
             className={styles.input}
             value={query}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            onBlur={() => setClosed(true)}
+            onFocus={() => {
+              setFocused(true);
+              scrollIntoPlace();
+              onFocus?.();
+            }}
+            onBlur={() => {
+              setFocused(false);
+              setClosed(true);
+            }}
             autoFocus={autoFocus}
             autoComplete="off"
+            enterKeyHint="search"
             spellCheck={false}
             role="combobox"
             aria-expanded={open}
@@ -142,46 +235,7 @@ export default function SearchBar({ onSubmit, autoFocus = false }) {
             Score it
           </button>
         </div>
-        {open && (
-          <div className={styles.drop}>
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label="Postcode suggestions"
-              className={styles.list}
-            >
-              {visible.map((postcode, i) => {
-                const { head, tail } = splitMatch(postcode, query);
-                return (
-                  <li
-                    key={postcode}
-                    id={optionId(i)}
-                    role="option"
-                    aria-selected={i === activeIndex}
-                    className={`${styles.option} ${i === activeIndex ? styles.optionActive : ""}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => pick(postcode)}
-                  >
-                    <MapPin
-                      size={16}
-                      strokeWidth={2}
-                      className={styles.pin}
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className={styles.head}>{head}</strong>
-                      {tail}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className={styles.keys} aria-hidden="true">
-              ↑ ↓ to move · Enter to choose
-            </p>
-          </div>
-        )}
+        {suggestionsList}
       </div>
     </form>
   );

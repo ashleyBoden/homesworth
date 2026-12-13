@@ -80,3 +80,13 @@
 .panel.single {
   grid-template-columns: 1fr;
 }
+
+/* Mobile: one compact row under the tabs. */
+.panelCompact {
+  display: block;
+  margin-top: 8px;
+}
+
+.panelCompact > p {
+  margin-top: 4px;
+}

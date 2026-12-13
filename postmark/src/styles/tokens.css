@@ -21,8 +21,15 @@
   --cta-gradient: linear-gradient(135deg, #E11D74, #9333EA);
   --score-gradient: linear-gradient(150deg, #E11D74 0%, #BE185D 40%, #7E22CE 100%);
   --logo-gradient: linear-gradient(135deg, #FB923C, #EC4899 50%, #7C3AED);
-  --slider-gradient: linear-gradient(90deg, #F3E8FF, #C084FC 45%, #9333EA);
   --page-glow: radial-gradient(700px 360px at 50% 0%, rgba(236, 72, 153, 0.12), transparent 70%);
+
+  /* Level bar: one shade of purple per level, grey for Off */
+  --level-off: #BFB2AB;
+  --level-1: #E9D5FF;
+  --level-2: #C084FC;
+  --level-3: #A855F7;
+  --level-4: #9333EA;
+  --level-track: #F3E4DA;
 
   /* Shape */
   --radius-card-lg: 20px;

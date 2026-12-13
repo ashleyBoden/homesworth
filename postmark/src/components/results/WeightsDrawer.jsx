@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef } from "react";
 import { CATEGORIES, LEVELS } from "../../constants/criteria";
-import WeightSlider from "../WeightSlider";
+import LevelBar from "../LevelBar";
 import styles from "./WeightsDrawer.module.css";
 
-// Right-hand drawer with the same weight sliders as the Criteria page. Built
+// Right-hand drawer with the same level bars as the Criteria page. Built
 // on a modal <dialog>, which traps focus, makes the page behind it inert,
 // closes on Escape and hands focus back to the button that opened it.
 export default function WeightsDrawer({
@@ -56,21 +56,21 @@ export default function WeightsDrawer({
           </div>
         </div>
 
-        <div className={styles.sliders}>
+        <div className={styles.levels}>
           {CATEGORIES.map(({ id, name }) => {
             const value = weights[id] ?? 0;
             return (
-              <div key={id} className={styles.slider}>
-                <div className={styles.sliderHeader}>
-                  <label htmlFor={`adj-${id}`} className={styles.sliderName}>
+              <div key={id} className={styles.category}>
+                <div className={styles.categoryHeader}>
+                  <span id={`adj-${id}`} className={styles.categoryName}>
                     {name}
-                  </label>
+                  </span>
                   <span className={styles.level} aria-hidden="true">
                     {LEVELS[value]}
                   </span>
                 </div>
-                <WeightSlider
-                  id={`adj-${id}`}
+                <LevelBar
+                  labelledBy={`adj-${id}`}
                   value={value}
                   onChange={(v) => onWeightChange(id, v)}
                 />

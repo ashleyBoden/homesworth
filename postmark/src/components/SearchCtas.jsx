@@ -1,17 +1,25 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { SlidersHorizontal } from "lucide-react";
 import SearchBar from "./SearchBar";
+import useHistoryLayer from "../hooks/useHistoryLayer";
+import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
 import styles from "./SearchCtas.module.css";
 
 // The "Set your criteria" / "Search with defaults" pair. Choosing to search
 // with defaults swaps the buttons for the animated search bar.
+//
+// Opening the search bar adds a history entry, so the browser / OS back
+// gesture returns to the two buttons instead of leaving the page.
 export default function SearchCtas({
   hint = "Using default weightings",
   note = "Defaults put commute and house prices first, then crime. You can change them any time.",
   onSearchWithDefaults,
 }) {
-  const [searching, setSearching] = useState(false);
+  const [searchOpen, openSearch, closeSearch] = useHistoryLayer("searchOpen");
+  const searching = searchOpen === true;
+
+  const isMobile = useMediaQuery(MOBILE_QUERY);
   const defaultsButton = useRef(null);
   const hasSearched = useRef(false);
 
@@ -27,13 +35,16 @@ export default function SearchCtas({
   if (searching) {
     return (
       <div className={styles.search}>
-        <SearchBar autoFocus />
+        <SearchBar autoFocus scrollOnFocus={isMobile} />
         <p className={styles.hint}>
-          {hint} ·{" "}
+          {hint}
+          <span className={styles.sep} aria-hidden="true">
+            {" · "}
+          </span>
           <button
             type="button"
             className={styles.back}
-            onClick={() => setSearching(false)}
+            onClick={closeSearch}
           >
             set your own criteria instead
           </button>
@@ -55,7 +66,7 @@ export default function SearchCtas({
           className={styles.secondary}
           onClick={() => {
             onSearchWithDefaults?.();
-            setSearching(true);
+            openSearch(true);
           }}
         >
           Search with defaults

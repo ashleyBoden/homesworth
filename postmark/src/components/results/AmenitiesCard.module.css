@@ -85,3 +85,43 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Mobile (docs/design/mobile/results.html): heading with the count, then the
+   closest place in a tile-coloured row. */
+.compact {
+  margin-top: 14px;
+}
+
+.compactHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.compactName {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.compactCount {
+  font-size: 13px;
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.compactList {
+  margin-top: 4px;
+  padding: 2px 14px;
+  border-radius: var(--radius-tile);
+  background: var(--tile);
+}
+
+.compactMessage {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-tile);
+  background: var(--tile);
+  color: var(--text-muted);
+}

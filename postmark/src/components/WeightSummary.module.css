@@ -1,3 +1,8 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+}
+
 .heading {
   font-size: 21px;
   font-weight: 600;
@@ -69,4 +74,22 @@
 @keyframes pop {
   from { transform: scale(0.92); opacity: 0.4; }
   to { transform: none; opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .groups {
+    order: 2;
+    gap: 16px;
+    margin-top: 14px;
+  }
+
+  /* On mobile the note comes straight under the heading. */
+  .note {
+    order: 1;
+    margin-top: 12px;
+  }
+
+  .groupTitle {
+    font-size: 12px;
+  }
 }

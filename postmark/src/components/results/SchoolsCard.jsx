@@ -3,6 +3,7 @@ import { CATEGORIES } from "../../constants/criteria";
 import { convertKmToMetres, findNearestPlaces } from "../../utils/distance";
 import { NEARBY_RADIUS_KM, nearbyPlaces } from "../../utils/nearby";
 import { isSchoolOfType } from "../../utils/schoolTypes";
+import PlaceRow from "./PlaceRow";
 import PlaceTile from "./PlaceTile";
 import card from "./ResultCard.module.css";
 import styles from "./SchoolsCard.module.css";
@@ -17,13 +18,15 @@ const PLURALS = {
 };
 
 // `schools` are those within 1 km. The closest come from the wider search
-// (`nearby`) when there was one.
+// (`nearby`) when there was one. Mobile (`compact`) shows only the closest.
 export default function SchoolsCard({
   schools,
   nearby,
   failed,
+  compact = false,
   className = "",
 }) {
+  const slots = compact ? 1 : SLOTS.length;
   const [tab, setTab] = useState(0);
   const tabRefs = useRef([]);
   const baseId = useId();
@@ -54,10 +57,9 @@ export default function SchoolsCard({
   const type = SCHOOL_TYPES[tab].id;
   const ofType = (list) => list.filter((s) => isSchoolOfType(s, type));
   const shown = nearbyPlaces(schools, nearby, "schools");
-  const nearest = findNearestPlaces(ofType(shown.places), SLOTS.length);
+  const nearest = findNearestPlaces(ofType(shown.places), slots);
   // Only tabs that had too few within 1 km are waiting on the wider search.
-  const searching =
-    shown.searching && ofType(schools ?? []).length < SLOTS.length;
+  const searching = shown.searching && ofType(schools ?? []).length < slots;
 
   return (
     <section
@@ -100,7 +102,7 @@ export default function SchoolsCard({
         id={panelId}
         aria-labelledby={tabId(tab)}
         aria-busy={searching || undefined}
-        className={`${styles.panel} ${nearest.length === 1 ? styles.single : ""}`}
+        className={`${styles.panel} ${nearest.length === 1 ? styles.single : ""} ${compact ? styles.panelCompact : ""}`}
       >
         {failed ? (
           <p className={card.unavailable}>Couldn't load schools</p>
@@ -113,6 +115,17 @@ export default function SchoolsCard({
               ? SEARCHING
               : `No ${PLURALS[type]} within ${shown.radiusKm} km`}
           </p>
+        ) : compact ? (
+          <ul className={card.rows}>
+            {nearest.map((school, i) => (
+              <PlaceRow
+                key={SLOTS[i]}
+                label={SLOTS[i]}
+                name={school.name}
+                detail={convertKmToMetres(school.distance, true)}
+              />
+            ))}
+          </ul>
         ) : (
           nearest.map((school, i) => (
             <PlaceTile

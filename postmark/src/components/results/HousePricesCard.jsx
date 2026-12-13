@@ -1,3 +1,6 @@
+import { useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import useFitsWidth from "../../hooks/useFitsWidth";
 import { formatPrice, formatPriceShort } from "../../utils/prices";
 import PriceTrendChart from "./PriceTrendChart";
 import card from "./ResultCard.module.css";
@@ -22,8 +25,12 @@ export default function HousePricesCard({
   stats,
   source,
   unavailableMessage,
+  compact = false,
   className = "",
 }) {
+  const salesId = useId();
+  const [salesOpen, setSalesOpen] = useState(false);
+  const [rangeRef, rangeFits] = useFitsWidth();
   const {
     currentPrice,
     priceChange,
@@ -55,7 +62,7 @@ export default function HousePricesCard({
       ) : (
         <>
           <div className={styles.stats}>
-            <div>
+            <div className={styles.medianStat}>
               <p className={styles.statLabel}>Median sold price</p>
               <p className={`${card.bigNumber} ${styles.median}`}>
                 {formatPrice(currentPrice)}
@@ -68,7 +75,9 @@ export default function HousePricesCard({
               </p>
             </div>
             <div>
-              <p className={styles.statLabel}>Most common type</p>
+              <p className={styles.statLabel}>
+                {compact ? "Most common" : "Most common type"}
+              </p>
               <p className={styles.statValue}>{mostCommonType ?? "No data"}</p>
             </div>
           </div>
@@ -78,43 +87,98 @@ export default function HousePricesCard({
               data={typeTrend}
               types={trendTypes}
               fiveYearChange={fiveYearChange}
+              compact={compact}
             />
 
-            <div className={styles.sales}>
-              <h3 className={styles.salesTitle}>Recent sales</h3>
-              <ul className={styles.salesList}>
-                {recentSales.map((sale, i) => (
-                  <li key={i}>
-                    <p className={styles.salePrice}>{formatPrice(sale.price)}</p>
-                    <p className={card.detail}>
-                      {sale.type} · {sale.month}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {!compact && (
+              <div className={styles.sales}>
+                <h3 className={styles.salesTitle}>Recent sales</h3>
+                <ul className={styles.salesList}>
+                  {recentSales.map((sale, i) => (
+                    <li key={i}>
+                      <p className={styles.salePrice}>
+                        {formatPrice(sale.price)}
+                      </p>
+                      <p className={card.detail}>
+                        {sale.type} · {sale.month}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <dl className={styles.strip}>
             <div>
-              <dt className={styles.statLabel}>12-month change</dt>
+              <dt className={styles.statLabel}>
+                {compact ? "12-month" : "12-month change"}
+              </dt>
               <dd className={styles.stripValue}>{formatChange(priceChange)}</dd>
             </div>
             <div>
-              <dt className={styles.statLabel}>Sales in the past year</dt>
+              <dt className={styles.statLabel}>
+                {compact ? "Sales (1 yr)" : "Sales in the past year"}
+              </dt>
               <dd className={styles.stripValue}>
                 {formatSalesCount(salesPastYear, salesCapped)}
               </dd>
             </div>
             <div>
-              <dt className={styles.statLabel}>Price range</dt>
-              <dd className={styles.stripValue}>
+              <dt className={styles.statLabel}>
+                {compact ? "Range" : "Price range"}
+              </dt>
+              <dd
+                ref={rangeRef}
+                // useFitsWidth reads data-shrunk to know which size it's measuring.
+                data-shrunk={rangeFits ? undefined : "true"}
+                className={[
+                  styles.stripValue,
+                  styles.rangeValue,
+                  !rangeFits && styles.stripValueSmall,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
                 {priceRange
-                  ? `${formatPriceShort(priceRange.min)} – ${formatPriceShort(priceRange.max)}`
+                  ? `${formatPriceShort(priceRange.min)}${compact ? "–" : " – "}${formatPriceShort(priceRange.max)}`
                   : "No data"}
               </dd>
             </div>
           </dl>
+
+          {/* Mobile: recent sales are collapsed under the strip. */}
+          {compact && recentSales.length > 0 && (
+            <>
+              <button
+                type="button"
+                className={styles.salesToggle}
+                aria-expanded={salesOpen}
+                aria-controls={salesId}
+                onClick={() => setSalesOpen(!salesOpen)}
+              >
+                Recent sales
+                <ChevronDown
+                  size={16}
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                  className={styles.salesChevron}
+                />
+              </button>
+              <ul id={salesId} className={styles.salesRows} hidden={!salesOpen}>
+                {recentSales.map((sale, i) => (
+                  <li key={i}>
+                    <span className={styles.saleWhat}>
+                      {sale.type} · {sale.month}
+                    </span>
+                    <span className={styles.salePrice}>
+                      {formatPrice(sale.price)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>
       )}
     </section>

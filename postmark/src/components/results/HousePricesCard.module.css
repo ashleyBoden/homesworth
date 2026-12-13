@@ -62,24 +62,101 @@
   min-width: 0;
 }
 
-.legend {
-  margin-top: 8px;
+/* End-of-line labels, with a white halo so they read over other lines. */
+.endLabel {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
 }
 
-.legendDot {
+/* Highlighting one type fades the other lines, their dots and labels. */
+.fades {
+  transition: opacity 0.25s ease;
+}
+
+.dimmed {
+  opacity: 0.2;
+}
+
+.chartFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 6px;
+}
+
+.typeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.typeButton {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #F3E4DA;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+/* Touch screens keep :hover after a tap, which would look selected. */
+@media (hover: hover) {
+  .typeButton:hover {
+    border-color: var(--lilac-200);
+  }
+}
+
+.typeButton[aria-pressed="true"] {
+  border-color: var(--lilac-300);
+  background: #F5EDFF;
+  color: #6B21A8;
+}
+
+.typeButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.typeDot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
 }
 
-.legendDot[data-type="Detached"] { background: #7C3AED; }
-.legendDot[data-type="Semi-detached"] { background: #EC4899; }
-.legendDot[data-type="Terraced"] { background: #FB923C; }
-.legendDot[data-type="Flat"] { background: #0E7490; }
+.typeDot[data-type="Detached"] { background: #7C3AED; }
+.typeDot[data-type="Semi-detached"] { background: #EC4899; }
+.typeDot[data-type="Terraced"] { background: #FB923C; }
+.typeDot[data-type="Flat"] { background: #0E7490; }
 
-.legendChange {
+.fiveYearChange {
   margin-left: auto;
+  font-size: 13px;
   color: var(--text-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fades,
+  .typeButton {
+    transition: none;
+  }
 }
 
 .sales {
@@ -129,12 +206,149 @@
   font-weight: 600;
 }
 
-@media (max-width: 520px) {
+/* The price range never wraps: if it doesn't fit its column it drops one
+   font size (useFitsWidth) instead. Not clipped: if even that's a little too
+   wide it runs into the card's padding rather than losing digits. */
+.rangeValue {
+  white-space: nowrap;
+}
+
+.stripValueSmall {
+  font-size: 19px;
+}
+
+/* Recent sales toggle and rows: mobile only (HousePricesCard `compact`). */
+.salesToggle {
+  /* No grey flash over the whole button when it's tapped on iOS. */
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 10px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.salesChevron {
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.salesToggle[aria-expanded="true"] .salesChevron {
+  transform: rotate(180deg);
+}
+
+.salesRows {
+  list-style: none;
+  margin-top: 4px;
+  animation: slideIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.salesRows[hidden] {
+  display: none;
+}
+
+.salesRows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.salesRows li + li {
+  border-top: 1px solid var(--border);
+}
+
+.saleWhat {
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+/* Mobile (docs/design/mobile/results.html). */
+@media (max-width: 900px) {
   .card {
-    padding: 22px;
+    padding: 18px;
   }
 
+  .title {
+    font-size: 20px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .medianStat {
+    grid-column: 1 / -1;
+  }
+
+  .median {
+    font-size: 36px;
+  }
+
+  .stats .statLabel {
+    font-size: 12px;
+  }
+
+  .medianStat .statLabel {
+    font-size: 13px;
+  }
+
+  .statValue {
+    margin-top: 0;
+    font-size: 19px;
+  }
+
+  .body {
+    margin-top: 16px;
+  }
+
+  /* Three equal columns, aligned left / centre / right. */
   .strip {
-    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .strip .statLabel {
+    font-size: 11px;
+  }
+
+  .strip > :nth-child(2) {
+    text-align: center;
+  }
+
+  .strip > :nth-child(3) {
+    text-align: right;
+  }
+
+  .stripValue {
+    margin-top: 0;
+    font-size: 17px;
+  }
+
+  .stripValueSmall {
+    font-size: 15px;
   }
 }

@@ -56,45 +56,27 @@
     color: var(--accent);
 }
 
-.hamburger {
-    display: none;
-    min-width: 44px;
-    min-height: 44px;
-    background: none;
-    border: none;
-    font-size: 1.5rem;
-    color: var(--text);
-    border-radius: var(--radius-tile);
-}
-
-@media (max-width: 768px) {
+@media (max-width: 900px) {
     .inner {
-        padding: 12px 20px;
-    }
-
-    .navList {
-        display: none;
-    }
-
-    .navListOpen {
-        display: flex;
-        flex-direction: column;
-        position: absolute;
-        top: 100%;
-        right: 20px;
-        background: var(--surface);
-        box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgba(147, 51, 234, 0.12);
-        padding: 8px 20px;
-        border-radius: var(--radius-tile-lg);
-        gap: 0;
-        z-index: 100;
-    }
-
-    .hamburger {
-        display: block;
+        padding: 16px 20px;
     }
 
     .logo {
-        font-size: 1.1rem;
+        gap: 8px;
+        font-size: 19px;
+    }
+
+    .logoDot {
+        width: 24px;
+        height: 24px;
+    }
+
+    .navList {
+        gap: 20px;
+        font-size: 14px;
+    }
+
+    .desktopOnly {
+        display: none;
     }
 }

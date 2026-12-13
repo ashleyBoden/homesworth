@@ -1,0 +1,90 @@
+/* Five 44px-tall tap targets, each holding a thin 10px bar. Segments fill up
+   to the chosen level in shades of purple; Off fills one grey segment. The
+   chosen segment gets a ring. */
+.group {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.step {
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-tile);
+}
+
+.step:focus {
+  outline: none;
+}
+
+.step:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.bar {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--level-track);
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.bar[data-filled][data-step="0"] { background: var(--level-off); }
+.bar[data-filled][data-step="1"] { background: var(--level-1); }
+.bar[data-filled][data-step="2"] { background: var(--level-2); }
+.bar[data-filled][data-step="3"] { background: var(--level-3); }
+.bar[data-filled][data-step="4"] { background: var(--level-4); }
+
+.bar[data-chosen] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.group[data-level="0"] .bar[data-chosen] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--level-off);
+}
+
+.step:active .bar {
+  transform: scaleY(1.3);
+}
+
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-subtle);
+  text-align: center;
+}
+
+.label[data-chosen] {
+  font-weight: 700;
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+
+  .step:active .bar {
+    transform: none;
+  }
+}

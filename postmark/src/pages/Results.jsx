@@ -1,6 +1,8 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import styles from "./Results.module.css";
 import { useEffect, useMemo, useState } from "react";
+import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
 import { calculateScores } from "../utils/scoring";
 import { OverpassAPI, OverpassNearbyAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
@@ -21,6 +23,7 @@ import CommutingCard from "../components/results/CommutingCard";
 import SchoolsCard from "../components/results/SchoolsCard";
 import AmenitiesCard from "../components/results/AmenitiesCard";
 import CrimeCard from "../components/results/CrimeCard";
+import ResultsBottomBar from "../components/results/ResultsBottomBar";
 import {
   areaToUseOnHousePriceCard,
   areaToUseAsHeader,
@@ -33,6 +36,7 @@ const years = getLast5Years();
 export default function Results({ criteria, setCriteria }) {
   const location = useLocation();
   const { postcode } = location.state;
+  const isMobile = useMediaQuery(MOBILE_QUERY);
   const [locationData, setLocationData] = useState(null);
   const [error, setError] = useState(null);
   const [postcodeIOLocality, setPostcodeIOLocality] = useState(null);
@@ -188,6 +192,8 @@ export default function Results({ criteria, setCriteria }) {
     criteria,
   );
 
+  const setWeights = (weights) => setCriteria({ ...criteria, weights });
+
   const housePricesUnavailable = landRegistryUncoveredCountries.includes(
     country,
   )
@@ -203,6 +209,15 @@ export default function Results({ criteria, setCriteria }) {
     : total == null
       ? unavailableMessages.crime.noData
       : null;
+
+  const areaName = areaToUseAsHeader(
+    landRegistryStreetName,
+    landRegistryLocality,
+    landRegistryDistrict,
+    postcodeIOLocality,
+    postcodeIODistrict,
+    postcodeIOCounty,
+  );
 
   const isLoading =
     !locationData ||
@@ -237,37 +252,45 @@ export default function Results({ criteria, setCriteria }) {
         </div>
       ) : (
         <>
-          <div className={styles.header}>
-            <h1 className={styles.postcode}>{formatPostcode(postcode)}</h1>
-            <p className={styles.location}>
-              {areaToUseAsHeader(
-                landRegistryStreetName,
-                landRegistryLocality,
-                landRegistryDistrict,
-                postcodeIOLocality,
-                postcodeIODistrict,
-                postcodeIOCounty,
-              )}
-            </p>
-          </div>
+          {isMobile ? (
+            <div className={styles.titleRow}>
+              <Link className={styles.backArrow} to="/" aria-label="New search">
+                <ChevronLeft size={22} strokeWidth={2.2} aria-hidden="true" />
+              </Link>
+              <h1 className={styles.titleMobile}>
+                <span className={styles.postcodeMobile}>
+                  {formatPostcode(postcode)}
+                </span>
+                <span className={styles.area} title={areaName}>
+                  {areaName}
+                </span>
+              </h1>
+            </div>
+          ) : (
+            <div className={styles.header}>
+              <h1 className={styles.postcode}>{formatPostcode(postcode)}</h1>
+              <p className={styles.location}>{areaName}</p>
+            </div>
+          )}
 
           <div className={styles.grid}>
             <HousePricesCard
+              compact={isMobile}
               className={`${styles.span8} ${styles.hero}`}
               stats={housePriceStats}
               source={`HM Land Registry · ${areaToUseOnHousePriceCard(areaUsed, landRegistryLocality, landRegistryDistrict, postcodeIODistrict)}`}
               unavailableMessage={housePricesUnavailable}
             />
             <ScoreCard
+              compact={isMobile}
               className={`${styles.span4} ${styles.score}`}
               overallScore={scores.overallScore}
               categories={scores.categories}
               weights={criteria.weights}
-              onWeightsChange={(weights) =>
-                setCriteria({ ...criteria, weights })
-              }
+              onWeightsChange={setWeights}
             />
             <GettingAroundCard
+              compact={isMobile}
               className={styles.span4}
               overpass={overpassData}
               failed={overpassApiFailed}
@@ -278,12 +301,14 @@ export default function Results({ criteria, setCriteria }) {
               cities={commuteData.cities}
             />
             <SchoolsCard
+              compact={isMobile}
               className={styles.span4}
               schools={overpassData?.schoolData}
               nearby={nearby}
               failed={overpassApiFailed}
             />
             <AmenitiesCard
+              compact={isMobile}
               className={styles.span6}
               overpass={overpassData}
               nearby={nearby}
@@ -298,6 +323,14 @@ export default function Results({ criteria, setCriteria }) {
               unavailableMessage={crimeUnavailable}
             />
           </div>
+
+          {isMobile && (
+            <ResultsBottomBar
+              overallScore={scores.overallScore}
+              weights={criteria.weights}
+              onWeightsChange={setWeights}
+            />
+          )}
         </>
       )}
     </main>
