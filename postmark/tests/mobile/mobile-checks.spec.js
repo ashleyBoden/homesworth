@@ -724,3 +724,57 @@ test.describe("criteria – mobile", () => {
     await expect(summaryButton(page)).toHaveCount(0);
   });
 });
+
+test.describe("how it works – mobile", () => {
+  const lists = (page) => ({
+    steps: page.locator("main ol").first(),
+    sources: page.getByRole("heading", { name: "Where the data comes from" }).locator("xpath=..").locator("ul"),
+  });
+
+  test("steps and sources are each one card of full-width rows", async ({ page }) => {
+    await page.goto("/howitworks");
+    for (const [name, list] of Object.entries(lists(page))) {
+      const box = await list.boundingBox();
+      const rows = await list.locator(":scope > li").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, width: r.width };
+        })
+      );
+      expect(rows.length, `${name} rows`).toBeGreaterThan(2);
+      for (const row of rows) {
+        expect(Math.abs(row.x - box.x), `${name}: row starts at the card's edge`).toBeLessThanOrEqual(1);
+        expect(Math.abs(row.width - box.width), `${name}: row fills the card`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("each source's coverage sits on the same row as its name", async ({ page }) => {
+    await page.goto("/howitworks");
+    const rows = lists(page).sources.locator(":scope > li");
+    const count = await rows.count();
+    for (let i = 0; i < count; i++) {
+      const name = await rows.nth(i).locator("h3").boundingBox();
+      const covers = await rows.nth(i).locator("h3 + p").boundingBox();
+      expect(covers.x, "coverage is to the right of the name").toBeGreaterThan(name.x + name.width);
+      expect(Math.abs(covers.y - name.y), "same row").toBeLessThanOrEqual(6);
+    }
+  });
+
+  test("closing CTA: search with defaults opens the search bar in place", async ({ page }, testInfo) => {
+    await page.goto("/howitworks");
+    await page.getByRole("button", { name: "Search with defaults" }).click();
+    await expect(page.getByPlaceholder("Enter a postcode")).toBeFocused();
+    expect(new URL(page.url()).pathname).toBe("/howitworks");
+    await checkPage(page, testInfo, "how-it-works-search-open");
+  });
+
+  test("desktop keeps the three step cards side by side", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/howitworks");
+    const tops = await lists(page).steps.locator(":scope > li").evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top))
+    );
+    expect(new Set(tops).size, "one row of steps").toBe(1);
+  });
+});
