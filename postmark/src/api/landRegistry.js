@@ -1,4 +1,5 @@
 import { devLog } from "../utils/miscFunctions";
+import { MIN_SALES_FOR_TREND } from "../constants/landRegistry";
 
 // The most transactions the API returns per request (it ignores anything higher).
 export const LAND_REGISTRY_PAGE_SIZE = 200;
@@ -41,54 +42,52 @@ async function getLandRegistryAreaNames(postcode) {
   return locationNames.json() ?? null;
 }
 
-export async function getLandRegistryData(
-  postcode,
-  fallbackLocality,
-  fallbackDistrict,
-  years,
-) {
+function countSales(data) {
+  return data.reduce((total, r) => total + (r.result?.items?.length ?? 0), 0);
+}
+
+// Searches from the narrowest area outwards and stops at the first one with
+// at least MIN_SALES_FOR_TREND sales, so a quiet postcode doesn't end up with
+// a handful of sales and no trend. If no area gets there, the one with the
+// most sales is used and `belowThreshold` is set.
+export async function getLandRegistryData(postcode, fallbackDistrict, years) {
   const names = await getLandRegistryAreaNames(postcode);
 
   const locality = names?.result?.items[0]?.propertyAddress?.locality;
   const district = names?.result?.items[0]?.propertyAddress?.district;
   const streetName = names?.result?.items[0]?.propertyAddress?.street;
-  let areaUsed;
-  let data;
 
-  const localityData = await fetchLandRegistryData("locality", locality, years);
+  const levels = [
+    { field: "locality", value: locality, areaUsed: "locality" },
+    { field: "district", value: district, areaUsed: "district" },
+    { field: "district", value: fallbackDistrict, areaUsed: "admin_district" },
+  ];
 
-  if (localityData.some((r) => r.result.items.length > 0)) {
-    data = localityData;
-    areaUsed = "locality";
-    devLog("Used land registry locality");
-    return { data, locality, district, areaUsed, streetName };
+  const searched = new Set();
+  let best = null;
+
+  for (const level of levels) {
+    // No name for this level, or the same search as one already made
+    // (e.g. the Land Registry district is the postcodes.io district).
+    const key = `${level.field}:${level.value?.toUpperCase()}`;
+    if (!level.value || searched.has(key)) continue;
+    searched.add(key);
+
+    const data = await fetchLandRegistryData(level.field, level.value, years);
+    const sales = countSales(data);
+    devLog(`Land Registry ${level.areaUsed} ${level.value}: ${sales} sales`);
+
+    if (!best || sales > best.sales) best = { ...level, data, sales };
+    if (sales >= MIN_SALES_FOR_TREND) break;
   }
 
-  const districtData = await fetchLandRegistryData("district", district, years);
-
-  if (districtData.some((r) => r.result.items.length > 0)) {
-    data = districtData;
-    areaUsed = "district";
-    devLog("Used land registry district");
-    return { data, locality, district, areaUsed, streetName };
-  }
-
-  const fallbackLocalityData = await fetchLandRegistryData(
-    "locality",
-    fallbackLocality,
-    years,
-  );
-
-  if (fallbackLocalityData.some((r) => r.result.items.length > 0)) {
-    data = fallbackLocalityData;
-    areaUsed = "locality";
-    devLog("Used postcodeio locality");
-    return { data, locality, district, areaUsed, streetName };
-  }
-
-  data = await fetchLandRegistryData("district", fallbackDistrict, years);
-  areaUsed = "district";
-  devLog("Used postcodeio district: ", fallbackDistrict);
-
-  return { data, locality, district, areaUsed, streetName };
+  return {
+    data: best?.data ?? [],
+    locality,
+    district,
+    streetName,
+    areaUsed: best?.areaUsed ?? null,
+    areaName: best?.value ?? null,
+    belowThreshold: !best || best.sales < MIN_SALES_FOR_TREND,
+  };
 }
