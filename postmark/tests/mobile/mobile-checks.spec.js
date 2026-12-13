@@ -778,3 +778,53 @@ test.describe("how it works – mobile", () => {
     expect(new Set(tops).size, "one row of steps").toBe(1);
   });
 });
+
+// ── Results: postcode not found ─────────────────────────────────────────────
+// postcodes.io is mocked to answer 404, so no live APIs are needed.
+
+const MISSING_POSTCODE = "ZZ99 9ZZ";
+const RETRY_POSTCODE = "NG6 8JA";
+
+async function openNotFound(page) {
+  // Lookups only (not autocomplete, which has a further path segment).
+  await page.route("https://api.postcodes.io/postcodes/*", (route) => {
+    const query = decodeURIComponent(new URL(route.request().url()).pathname.split("/")[2]);
+    // The retry is left pending, so the page stays on its loading state.
+    if (query.toUpperCase() === RETRY_POSTCODE) return;
+    return route.fulfill({ status: 404, json: { status: 404, error: "Postcode not found" } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Search with defaults" }).click();
+  const input = page.getByPlaceholder("Enter a postcode");
+  await input.fill(MISSING_POSTCODE);
+  await input.press("Enter");
+  await expect(page.getByRole("heading", { name: "We couldn't find that postcode" })).toBeVisible();
+}
+
+test.describe("results – postcode not found", () => {
+  test("heading, searched postcode and a search bar", async ({ page }, testInfo) => {
+    await openNotFound(page);
+    const main = page.getByRole("main");
+    await expect(main.getByText(`You searched for ${MISSING_POSTCODE}`)).toBeVisible();
+    await expect(main.getByPlaceholder("Enter a postcode")).toHaveValue(MISSING_POSTCODE);
+    await expect(main.getByRole("alert")).toHaveCount(0);
+    await checkPage(page, testInfo, "results-not-found");
+  });
+
+  test("desktop: the same state", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openNotFound(page);
+    const main = page.getByRole("main");
+    await expect(main.getByText(`You searched for ${MISSING_POSTCODE}`)).toBeVisible();
+    await expect(main.getByPlaceholder("Enter a postcode")).toHaveValue(MISSING_POSTCODE);
+  });
+
+  test("searching again starts a new lookup", async ({ page }) => {
+    await openNotFound(page);
+    const input = page.getByRole("main").getByPlaceholder("Enter a postcode");
+    await input.fill(RETRY_POSTCODE);
+    await input.press("Enter");
+    await expect(page.getByRole("heading", { name: "We couldn't find that postcode" })).toHaveCount(0);
+    await expect(page.getByText("Scoring your postcode...")).toBeVisible();
+  });
+});
