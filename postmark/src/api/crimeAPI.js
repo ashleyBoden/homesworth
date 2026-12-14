@@ -1,97 +1,89 @@
 const POLICE_API = "https://data.police.uk/api";
-const TREND_MONTHS = 12;
-// The Police API rate-limits bursts, so months are fetched a few at a time and
-// a rate-limited request is retried after a wait. Its 429 responses carry no
-// CORS header, so in the browser they surface as a network error rather than
-// a status: both are retried.
-const CONCURRENCY = 3;
-const RETRY_DELAYS_MS = [1000, 2500];
+// One month per quarter, counting back from the latest published month.
+const SAMPLE_OFFSETS = [9, 6, 3, 0];
+// The Police API rate-limits bursts. A rate-limited request is retried once
+// after a wait; if it fails again that month is treated as missing. Its 429
+// responses carry no CORS header, so in the browser they surface as a network
+// error rather than a status: both are retried.
+const RETRY_DELAY_MS = 1000;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function fetchJson(url, message, attempt = 0) {
+async function fetchJson(url, message, retried = false) {
   let res;
   try {
     res = await fetch(url);
   } catch (err) {
-    if (attempt >= RETRY_DELAYS_MS.length) throw err;
+    if (retried) throw err;
   }
-  if ((!res || res.status === 429) && attempt < RETRY_DELAYS_MS.length) {
-    await wait(RETRY_DELAYS_MS[attempt]);
-    return fetchJson(url, message, attempt + 1);
+  if ((!res || res.status === 429) && !retried) {
+    await wait(RETRY_DELAY_MS);
+    return fetchJson(url, message, true);
   }
   if (!res.ok) throw new Error(message);
   return res.json();
 }
 
-// "2026-09" → ["2025-10", …, "2026-09"]
-function previousMonths(latest, count) {
+// "2026-09" → ["2025-12", "2026-03", "2026-06", "2026-09"]
+function sampleMonths(latest) {
   const [year, month] = latest.split("-").map(Number);
-  return Array.from({ length: count }, (_, i) => {
-    const date = new Date(year, month - 1 - (count - 1 - i));
+  return SAMPLE_OFFSETS.map((offset) => {
+    const date = new Date(year, month - 1 - offset);
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
   });
 }
 
-// Runs `task` over `items` with at most `limit` in flight, in order. Returns
-// Promise.allSettled-style results.
-async function settleWithLimit(items, limit, task) {
-  const results = new Array(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const i = next++;
-      try {
-        results[i] = { status: "fulfilled", value: await task(items[i]) };
-      } catch (reason) {
-        results[i] = { status: "rejected", reason };
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: limit }, worker));
-  return results;
+// Results are kept for the session, so React running an effect twice in
+// development, going back to a page, or searching the same postcode again
+// reuses them instead of requesting the months a second time. A call that
+// fails, or comes back with a month missing, is only shared while it's in
+// flight, so a later search can fill the gap.
+const cache = new Map();
+let lastUpdated = null;
+
+function getLatestMonth() {
+  if (!lastUpdated) {
+    lastUpdated = fetchJson(
+      `${POLICE_API}/crime-last-updated`,
+      "Failed to retrieve crime data. Please try again.",
+    ).then(({ date }) => date.slice(0, 7));
+    lastUpdated.catch(() => {
+      lastUpdated = null;
+    });
+  }
+  return lastUpdated;
 }
 
-// A second call for the same point while one is running (e.g. React running an
-// effect twice in development) shares the first one's requests instead of
-// doubling the burst.
-const inFlight = new Map();
-
-// Street-level crimes around a point for each of the last 12 published months,
-// oldest first: [{ month: "2026-09", crimes: [...] }]. Older months that fail
-// are left out; if the latest month fails the whole call fails.
+// Street-level crimes around a point for 4 months sampled one per quarter over
+// the last year, oldest first: [{ month: "2026-09", crimes: [...] }]. A month
+// that couldn't be loaded has `crimes: null`.
 export function getCrimeMonths(latitude, longitude) {
   const key = `${latitude},${longitude}`;
-  if (!inFlight.has(key)) {
-    inFlight.set(
-      key,
-      fetchCrimeMonths(latitude, longitude).finally(() => inFlight.delete(key)),
+  if (!cache.has(key)) {
+    const promise = fetchCrimeMonths(latitude, longitude);
+    cache.set(key, promise);
+    promise.then(
+      (months) => {
+        if (months.some(({ crimes }) => crimes == null)) cache.delete(key);
+      },
+      () => cache.delete(key),
     );
   }
-  return inFlight.get(key);
+  return cache.get(key);
 }
 
 async function fetchCrimeMonths(latitude, longitude) {
-  const { date } = await fetchJson(
-    `${POLICE_API}/crime-last-updated`,
-    "Failed to retrieve crime data. Please try again.",
-  );
-  const months = previousMonths(date.slice(0, 7), TREND_MONTHS);
-
-  // Newest first, so the month the headline figures come from goes first.
-  const newestFirst = [...months].reverse();
-  const results = await settleWithLimit(newestFirst, CONCURRENCY, (month) =>
-    fetchJson(
-      `${POLICE_API}/crimes-street/all-crime?lat=${latitude}&lng=${longitude}&date=${month}`,
-      `Failed to retrieve crime data for ${month}.`,
+  const months = sampleMonths(await getLatestMonth());
+  const results = await Promise.allSettled(
+    months.map((month) =>
+      fetchJson(
+        `${POLICE_API}/crimes-street/all-crime?lat=${latitude}&lng=${longitude}&date=${month}`,
+        `Failed to retrieve crime data for ${month}.`,
+      ),
     ),
   );
-
-  if (results[0].status === "rejected") throw results[0].reason;
-
-  return newestFirst
-    .map((month, i) => ({ month, result: results[i] }))
-    .filter(({ result }) => result.status === "fulfilled")
-    .map(({ month, result }) => ({ month, crimes: result.value }))
-    .reverse();
+  return months.map((month, i) => ({
+    month,
+    crimes: results[i].status === "fulfilled" ? results[i].value : null,
+  }));
 }
