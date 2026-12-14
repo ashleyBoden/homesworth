@@ -14,7 +14,7 @@ import {
   unavailableMessages,
 } from "../constants/dataCoverage";
 import { getPostcodeData } from "../api/postcodeAPI";
-import { getCrimeMonths } from "../api/crimeAPI";
+import { findUnpublishedForce, getCrimeMonths } from "../api/crimeAPI";
 import { getLandRegistryData } from "../api/landRegistry";
 import HousePricesCard from "../components/results/HousePricesCard";
 import ScoreCard from "../components/results/ScoreCard";
@@ -70,6 +70,11 @@ export default function Results({ criteria, setCriteria }) {
   // [{ month, crimes }] for 4 months sampled quarterly over the last year,
   // oldest first; `crimes` is null for a month that couldn't be loaded.
   const [crimeMonths, setCrimeMonths] = useState(null);
+  // The latest month, when it was left out as not yet published for the area.
+  const [crimeUnpublishedMonth, setCrimeUnpublishedMonth] = useState(null);
+  // The force's name, when the postcode's police force doesn't publish crime
+  // data; no crime is fetched and crime isn't scored.
+  const [crimeUnpublishedBy, setCrimeUnpublishedBy] = useState(null);
   const crimeSummary = useMemo(
     () => summariseCrimeMonths(crimeMonths),
     [crimeMonths],
@@ -103,7 +108,11 @@ export default function Results({ criteria, setCriteria }) {
 
         // Each source settles independently so one failure only affects its own card.
         const [crimeResult, landRegistryResult] = await Promise.allSettled([
-          getCrimeMonths(latitude, longitude),
+          findUnpublishedForce(postcodeData.result).then((force) =>
+            force
+              ? { unpublishedBy: force.name }
+              : getCrimeMonths(latitude, longitude),
+          ),
           landRegistryCovered
             ? getLandRegistryData(
                 formatPostcode(postcode),
@@ -137,7 +146,13 @@ export default function Results({ criteria, setCriteria }) {
         }
 
         if (crimeResult.status === "fulfilled") {
-          setCrimeMonths(crimeResult.value);
+          const { months, unpublishedMonth, unpublishedBy } = crimeResult.value;
+          if (unpublishedBy) {
+            setCrimeUnpublishedBy(unpublishedBy);
+          } else {
+            setCrimeMonths(months);
+            setCrimeUnpublishedMonth(unpublishedMonth);
+          }
         } else {
           console.error("Crime API error: ", crimeResult.reason);
           setCrimeFailed(true);
@@ -223,8 +238,9 @@ export default function Results({ criteria, setCriteria }) {
 
   // Too few sampled months loaded counts as a failure; months that loaded but
   // were all empty mean there's no data for the area.
-  const crimeUnavailable =
-    crimeFailed || (crimeMonths && !crimeSummary)
+  const crimeUnavailable = crimeUnpublishedBy
+    ? unavailableMessages.crime.forceNotPublished(crimeUnpublishedBy)
+    : crimeFailed || (crimeMonths && !crimeSummary)
       ? unavailableMessages.crime.failed
       : !crimeSummary || crimeSummary.empty
         ? unavailableMessages.crime.noData
@@ -241,7 +257,7 @@ export default function Results({ criteria, setCriteria }) {
 
   const isLoading =
     !locationData ||
-    (!crimeMonths && !crimeFailed) ||
+    (!crimeMonths && !crimeFailed && !crimeUnpublishedBy) ||
     (!priceData && !landRegistryFailed) ||
     !commuteData ||
     (!overpassData && !overpassApiFailed);
@@ -354,6 +370,7 @@ export default function Results({ criteria, setCriteria }) {
               mostCommonCategory={crimeSummary?.mostCommonCategory}
               sampled={crimeSummary?.sampled}
               missing={crimeSummary?.missing}
+              unpublishedMonth={crimeUnpublishedMonth}
               trend={crimeTrendData}
               unavailableMessage={crimeUnavailable}
             />

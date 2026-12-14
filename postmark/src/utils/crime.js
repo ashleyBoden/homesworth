@@ -40,6 +40,30 @@ export function summariseCrimeMonths(months) {
   };
 }
 
+// A force that hasn't submitted the latest month yet still returns it, nearly
+// empty, which would read as a sudden drop. The latest month is taken as not
+// yet published when it has under UNPUBLISHED_RATIO of the other loaded months'
+// average, as long as that average is at least UNPUBLISHED_MIN_AVERAGE, so a
+// genuinely quiet area with an empty month isn't affected.
+const UNPUBLISHED_RATIO = 0.2;
+const UNPUBLISHED_MIN_AVERAGE = 10;
+
+// `months` as fetched, oldest first.
+export function latestMonthLooksUnpublished(months) {
+  const latest = months.at(-1);
+  if (latest?.crimes == null) return false;
+  const others = months
+    .slice(0, -1)
+    .filter(({ crimes }) => crimes != null);
+  if (others.length === 0) return false;
+  const average =
+    others.reduce((sum, { crimes }) => sum + crimes.length, 0) / others.length;
+  return (
+    average >= UNPUBLISHED_MIN_AVERAGE &&
+    latest.crimes.length < average * UNPUBLISHED_RATIO
+  );
+}
+
 // Monthly totals for the trend chart; a month that couldn't be loaded is null
 // so the line shows a gap there. Anti-social behaviour is left out so the line
 // is comparable with the ONS recorded-crime average (which excludes it).
