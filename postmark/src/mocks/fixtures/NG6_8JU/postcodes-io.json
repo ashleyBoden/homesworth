@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "result": {
+    "postcode": "NG6 8JU",
+    "country": "England",
+    "region": "East Midlands",
+    "admin_district": "Nottingham",
+    "admin_ward": "Bulwell",
+    "pfa": "Nottinghamshire",
+    "longitude": -1.202538,
+    "latitude": 53.005788,
+    "codes": {
+      "pfa": "E23000019"
+    }
+  }
+}

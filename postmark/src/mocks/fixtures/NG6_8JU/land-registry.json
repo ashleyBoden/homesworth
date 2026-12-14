@@ -1,0 +1,472 @@
+{
+  "addressLookup": {
+    "result": {
+      "items": [
+        {
+          "propertyAddress": {
+            "street": "DOWNING STREET",
+            "locality": "BULWELL",
+            "town": "NOTTINGHAM",
+            "district": "NOTTINGHAM",
+            "county": "NOTTINGHAMSHIRE",
+            "postcode": "NG6 8JU"
+          }
+        }
+      ]
+    }
+  },
+  "sales": {
+    "locality=BULWELL": [
+      {
+        "pricePaid": 145000,
+        "transactionDate": "Fri, 04 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "MERCHANT STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GU"
+        }
+      },
+      {
+        "pricePaid": 116750,
+        "transactionDate": "Wed, 16 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "MOORE STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PL"
+        }
+      },
+      {
+        "pricePaid": 115000,
+        "transactionDate": "Thu, 25 Aug 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MERCHANT STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GT"
+        }
+      },
+      {
+        "pricePaid": 145000,
+        "transactionDate": "Fri, 25 Nov 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "MERCHANT STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GU"
+        }
+      },
+      {
+        "pricePaid": 88000,
+        "transactionDate": "Mon, 07 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "POTTERS HOLLOW",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PB"
+        }
+      },
+      {
+        "pricePaid": 135500,
+        "transactionDate": "Thu, 27 Oct 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "ROCK STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GA"
+        }
+      },
+      {
+        "pricePaid": 185000,
+        "transactionDate": "Fri, 17 Nov 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "ROCK STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GA"
+        }
+      },
+      {
+        "pricePaid": 150000,
+        "transactionDate": "Thu, 17 Aug 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MERCHANT STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GU"
+        }
+      },
+      {
+        "pricePaid": 210000,
+        "transactionDate": "Fri, 14 Jul 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "POTTERS HOLLOW",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PB"
+        }
+      },
+      {
+        "pricePaid": 242500,
+        "transactionDate": "Mon, 20 Mar 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "TANNIN CRESCENT",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PX"
+        }
+      },
+      {
+        "pricePaid": 275000,
+        "transactionDate": "Fri, 05 May 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "FAIRWAY DRIVE",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 9LH"
+        }
+      },
+      {
+        "pricePaid": 105000,
+        "transactionDate": "Fri, 17 Feb 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "THAMES STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8HW"
+        }
+      },
+      {
+        "pricePaid": 137000,
+        "transactionDate": "Fri, 18 Oct 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MINERVA STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GS"
+        }
+      },
+      {
+        "pricePaid": 238000,
+        "transactionDate": "Thu, 28 Mar 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MOORE STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PL"
+        }
+      },
+      {
+        "pricePaid": 120000,
+        "transactionDate": "Thu, 06 Jun 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "RAGDALE ROAD",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GP"
+        }
+      },
+      {
+        "pricePaid": 140000,
+        "transactionDate": "Wed, 31 Jan 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "GRINDON CRESCENT",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8BW"
+        }
+      },
+      {
+        "pricePaid": 150000,
+        "transactionDate": "Fri, 21 Jun 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "RAGDALE ROAD",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GQ"
+        }
+      },
+      {
+        "pricePaid": 165100,
+        "transactionDate": "Wed, 23 Oct 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "MINERVA STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GS"
+        }
+      },
+      {
+        "pricePaid": 210000,
+        "transactionDate": "Mon, 30 Jun 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "RAGDALE ROAD",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GP"
+        }
+      },
+      {
+        "pricePaid": 75000,
+        "transactionDate": "Fri, 30 May 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "RAGDALE ROAD",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GP"
+        }
+      },
+      {
+        "pricePaid": 180000,
+        "transactionDate": "Fri, 05 Sep 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "RAVENSWORTH ROAD",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8FY"
+        }
+      },
+      {
+        "pricePaid": 172000,
+        "transactionDate": "Fri, 12 Dec 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "DOWNING STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8JU"
+        }
+      },
+      {
+        "pricePaid": 112500,
+        "transactionDate": "Tue, 19 Aug 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "GRINDON CRESCENT",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8BT"
+        }
+      },
+      {
+        "pricePaid": 157000,
+        "transactionDate": "Wed, 12 Nov 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MURIEL STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8FS"
+        }
+      },
+      {
+        "pricePaid": 157000,
+        "transactionDate": "Tue, 25 Aug 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MINERVA STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GR"
+        }
+      },
+      {
+        "pricePaid": 150000,
+        "transactionDate": "Mon, 20 Jul 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "ACLE GARDENS",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8NY"
+        }
+      },
+      {
+        "pricePaid": 106000,
+        "transactionDate": "Fri, 29 May 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MINERVA STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8GS"
+        }
+      },
+      {
+        "pricePaid": 260000,
+        "transactionDate": "Thu, 02 Jul 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "POTTERS HOLLOW",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8PB"
+        }
+      },
+      {
+        "pricePaid": 116500,
+        "transactionDate": "Fri, 11 Sep 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "MURIEL STREET",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8FS"
+        }
+      },
+      {
+        "pricePaid": 135000,
+        "transactionDate": "Fri, 17 Apr 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "HETHERSETT GARDENS",
+          "locality": "BULWELL",
+          "town": "NOTTINGHAM",
+          "district": "CITY OF NOTTINGHAM",
+          "county": "CITY OF NOTTINGHAM",
+          "postcode": "NG6 8LH"
+        }
+      }
+    ]
+  }
+}

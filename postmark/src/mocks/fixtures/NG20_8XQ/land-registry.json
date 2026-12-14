@@ -1,0 +1,615 @@
+{
+  "addressLookup": {
+    "result": {
+      "items": [
+        {
+          "propertyAddress": {
+            "street": "NORTH STREET",
+            "locality": "WARSOP VALE",
+            "town": "MANSFIELD",
+            "district": "MANSFIELD",
+            "county": "NOTTINGHAMSHIRE",
+            "postcode": "NG20 8XQ"
+          }
+        }
+      ]
+    }
+  },
+  "sales": {
+    "locality=WARSOP VALE": [
+      {
+        "pricePaid": 95000,
+        "transactionDate": "Fri, 01 Apr 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "CARTER LANE",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XE"
+        }
+      },
+      {
+        "pricePaid": 145000,
+        "transactionDate": "Mon, 18 Jul 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WEST STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XL"
+        }
+      },
+      {
+        "pricePaid": 170000,
+        "transactionDate": "Thu, 12 Oct 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "EAST STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8YF"
+        }
+      },
+      {
+        "pricePaid": 120000,
+        "transactionDate": "Fri, 07 Jul 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "CARTER LANE",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XE"
+        }
+      },
+      {
+        "pricePaid": 177000,
+        "transactionDate": "Wed, 09 Oct 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "WEST STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XL"
+        }
+      },
+      {
+        "pricePaid": 177000,
+        "transactionDate": "Fri, 27 Sep 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "HEWETT STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XN"
+        }
+      },
+      {
+        "pricePaid": 250000,
+        "transactionDate": "Fri, 21 Mar 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "THE ROCKS",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XG"
+        }
+      },
+      {
+        "pricePaid": 185000,
+        "transactionDate": "Fri, 31 Jan 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "HEWETT STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XN"
+        }
+      },
+      {
+        "pricePaid": 187000,
+        "transactionDate": "Thu, 06 Aug 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "WEST STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XL"
+        }
+      },
+      {
+        "pricePaid": 150000,
+        "transactionDate": "Fri, 15 May 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "HEWETT STREET",
+          "locality": "WARSOP VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 8XN"
+        }
+      }
+    ],
+    "district=MANSFIELD": [
+      {
+        "pricePaid": 140000,
+        "transactionDate": "Mon, 01 Aug 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "PARK HALL ROAD",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 8PS"
+        }
+      },
+      {
+        "pricePaid": 125000,
+        "transactionDate": "Thu, 30 Jun 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "ELKESLEY ROAD",
+          "locality": "MEDEN VALE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 9PR"
+        }
+      },
+      {
+        "pricePaid": 180000,
+        "transactionDate": "Fri, 11 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "MINTON PASTURES",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0RF"
+        }
+      },
+      {
+        "pricePaid": 350000,
+        "transactionDate": "Thu, 15 Dec 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "JOHNSON DRIVE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG18 4BB"
+        }
+      },
+      {
+        "pricePaid": 270000,
+        "transactionDate": "Fri, 16 Sep 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "SALISBURY ROAD",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 6EY"
+        }
+      },
+      {
+        "pricePaid": 353000,
+        "transactionDate": "Thu, 14 Jul 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "WEST HILL",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 7AH"
+        }
+      },
+      {
+        "pricePaid": 318000,
+        "transactionDate": "Thu, 06 Apr 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "HEATHERLEY DRIVE",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0PY"
+        }
+      },
+      {
+        "pricePaid": 185000,
+        "transactionDate": "Fri, 24 Nov 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "KINGSLEY COURT",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 8JF"
+        }
+      },
+      {
+        "pricePaid": 93750,
+        "transactionDate": "Mon, 13 Mar 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "PENNINE CLOSE",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 8BF"
+        }
+      },
+      {
+        "pricePaid": 305500,
+        "transactionDate": "Mon, 30 Jan 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "ARUN DALE",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 9RE"
+        }
+      },
+      {
+        "pricePaid": 167000,
+        "transactionDate": "Fri, 06 Oct 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "ALLCROFT STREET",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 8BJ"
+        }
+      },
+      {
+        "pricePaid": 140000,
+        "transactionDate": "Fri, 03 Nov 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "CRESWELL COURT",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 9PR"
+        }
+      },
+      {
+        "pricePaid": 170000,
+        "transactionDate": "Thu, 25 Jan 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "MOSSDALE ROAD",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0QQ"
+        }
+      },
+      {
+        "pricePaid": 246200,
+        "transactionDate": "Thu, 31 Oct 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "LITTLE HOLLIES",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0EB"
+        }
+      },
+      {
+        "pricePaid": 133000,
+        "transactionDate": "Thu, 25 Apr 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "DALE STREET",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 7DY"
+        }
+      },
+      {
+        "pricePaid": 120000,
+        "transactionDate": "Tue, 16 Jul 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "SADLER STREET",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 6AJ"
+        }
+      },
+      {
+        "pricePaid": 140000,
+        "transactionDate": "Fri, 28 Jun 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "CHIRNSIDE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 6TR"
+        }
+      },
+      {
+        "pricePaid": 215000,
+        "transactionDate": "Thu, 19 Sep 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "GLEN MOOAR CLOSE",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0NN"
+        }
+      },
+      {
+        "pricePaid": 90000,
+        "transactionDate": "Fri, 27 Jun 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BAINBRIDGE ROAD",
+          "locality": "WARSOP",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 0NE"
+        }
+      },
+      {
+        "pricePaid": 155000,
+        "transactionDate": "Mon, 31 Mar 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WOODLAND GROVE",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 8AZ"
+        }
+      },
+      {
+        "pricePaid": 257500,
+        "transactionDate": "Fri, 24 Oct 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "HEATHERLEY DRIVE",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0PY"
+        }
+      },
+      {
+        "pricePaid": 151500,
+        "transactionDate": "Wed, 10 Dec 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "LINDEN STREET",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 7EF"
+        }
+      },
+      {
+        "pricePaid": 240000,
+        "transactionDate": "Fri, 27 Jun 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "BERRY HILL LANE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG18 4BH"
+        }
+      },
+      {
+        "pricePaid": 317500,
+        "transactionDate": "Tue, 11 Mar 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "WOODLAND ROAD",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0EN"
+        }
+      },
+      {
+        "pricePaid": 160000,
+        "transactionDate": "Fri, 27 Mar 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "RICHMOND DRIVE",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 9RU"
+        }
+      },
+      {
+        "pricePaid": 235000,
+        "transactionDate": "Fri, 02 Oct 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "WOODLAND ROAD",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0EN"
+        }
+      },
+      {
+        "pricePaid": 245000,
+        "transactionDate": "Fri, 07 Aug 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "LITTLE CARTER LANE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG18 3AA"
+        }
+      },
+      {
+        "pricePaid": 125000,
+        "transactionDate": "Fri, 13 Feb 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "YORKE STREET",
+          "locality": "MANSFIELD WOODHOUSE",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 9NQ"
+        }
+      },
+      {
+        "pricePaid": 179000,
+        "transactionDate": "Mon, 07 Sep 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "YORK TERRACE",
+          "locality": "WARSOP",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG20 0BJ"
+        }
+      },
+      {
+        "pricePaid": 170000,
+        "transactionDate": "Mon, 24 Aug 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "CLIPSTONE DRIVE",
+          "locality": "FOREST TOWN",
+          "town": "MANSFIELD",
+          "district": "MANSFIELD",
+          "county": "NOTTINGHAMSHIRE",
+          "postcode": "NG19 0JJ"
+        }
+      }
+    ]
+  }
+}

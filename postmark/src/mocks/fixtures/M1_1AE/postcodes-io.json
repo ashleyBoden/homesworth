@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "result": {
+    "postcode": "M1 1AE",
+    "country": "England",
+    "region": "North West",
+    "admin_district": "Manchester",
+    "admin_ward": "Piccadilly",
+    "pfa": "Greater Manchester",
+    "longitude": -2.231182,
+    "latitude": 53.483487,
+    "codes": {
+      "pfa": "E23000005"
+    }
+  }
+}

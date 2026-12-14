@@ -1,0 +1,372 @@
+{
+  "crimes": {
+    "2026-01": [
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 133153345,
+        "month": "2026-01"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 133153254,
+        "month": "2026-01"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 133152769,
+        "month": "2026-01"
+      },
+      {
+        "category": "criminal-damage-arson",
+        "location_type": "Force",
+        "id": 133150429,
+        "month": "2026-01"
+      },
+      {
+        "category": "drugs",
+        "location_type": "Force",
+        "id": 133146394,
+        "month": "2026-01"
+      },
+      {
+        "category": "other-theft",
+        "location_type": "Force",
+        "id": 133150898,
+        "month": "2026-01"
+      },
+      {
+        "category": "public-order",
+        "location_type": "Force",
+        "id": 133150338,
+        "month": "2026-01"
+      },
+      {
+        "category": "vehicle-crime",
+        "location_type": "Force",
+        "id": 133147628,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133146540,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133149385,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133151919,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133151060,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133151542,
+        "month": "2026-01"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 133147029,
+        "month": "2026-01"
+      },
+      {
+        "category": "other-crime",
+        "location_type": "Force",
+        "id": 133150205,
+        "month": "2026-01"
+      }
+    ],
+    "2026-04": [
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 134751625,
+        "month": "2026-04"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 134751329,
+        "month": "2026-04"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 134751760,
+        "month": "2026-04"
+      },
+      {
+        "category": "burglary",
+        "location_type": "Force",
+        "id": 134736714,
+        "month": "2026-04"
+      },
+      {
+        "category": "criminal-damage-arson",
+        "location_type": "Force",
+        "id": 134747158,
+        "month": "2026-04"
+      },
+      {
+        "category": "other-theft",
+        "location_type": "Force",
+        "id": 134742258,
+        "month": "2026-04"
+      },
+      {
+        "category": "public-order",
+        "location_type": "Force",
+        "id": 134740929,
+        "month": "2026-04"
+      },
+      {
+        "category": "vehicle-crime",
+        "location_type": "Force",
+        "id": 134748363,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134740741,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134745027,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134745946,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134735735,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134738440,
+        "month": "2026-04"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 134741773,
+        "month": "2026-04"
+      }
+    ],
+    "2026-07": [
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 136585605,
+        "month": "2026-07"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 136584503,
+        "month": "2026-07"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 136585033,
+        "month": "2026-07"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 136585289,
+        "month": "2026-07"
+      },
+      {
+        "category": "burglary",
+        "location_type": "Force",
+        "id": 136574980,
+        "month": "2026-07"
+      },
+      {
+        "category": "criminal-damage-arson",
+        "location_type": "Force",
+        "id": 136573487,
+        "month": "2026-07"
+      },
+      {
+        "category": "drugs",
+        "location_type": "Force",
+        "id": 136576596,
+        "month": "2026-07"
+      },
+      {
+        "category": "public-order",
+        "location_type": "Force",
+        "id": 136572818,
+        "month": "2026-07"
+      },
+      {
+        "category": "shoplifting",
+        "location_type": "Force",
+        "id": 136584144,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136579008,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136582535,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136582654,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136573453,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136575383,
+        "month": "2026-07"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 136572289,
+        "month": "2026-07"
+      }
+    ],
+    "2026-10": [
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 138092702,
+        "month": "2026-10"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 138092712,
+        "month": "2026-10"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 138092140,
+        "month": "2026-10"
+      },
+      {
+        "category": "anti-social-behaviour",
+        "location_type": "Force",
+        "id": 138092613,
+        "month": "2026-10"
+      },
+      {
+        "category": "criminal-damage-arson",
+        "location_type": "Force",
+        "id": 138090759,
+        "month": "2026-10"
+      },
+      {
+        "category": "drugs",
+        "location_type": "Force",
+        "id": 138085515,
+        "month": "2026-10"
+      },
+      {
+        "category": "other-theft",
+        "location_type": "Force",
+        "id": 138089381,
+        "month": "2026-10"
+      },
+      {
+        "category": "public-order",
+        "location_type": "Force",
+        "id": 138084567,
+        "month": "2026-10"
+      },
+      {
+        "category": "shoplifting",
+        "location_type": "Force",
+        "id": 138090079,
+        "month": "2026-10"
+      },
+      {
+        "category": "vehicle-crime",
+        "location_type": "Force",
+        "id": 138085034,
+        "month": "2026-10"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 138086414,
+        "month": "2026-10"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 138088452,
+        "month": "2026-10"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 138086172,
+        "month": "2026-10"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 138085405,
+        "month": "2026-10"
+      },
+      {
+        "category": "violent-crime",
+        "location_type": "Force",
+        "id": 138086653,
+        "month": "2026-10"
+      },
+      {
+        "category": "other-crime",
+        "location_type": "Force",
+        "id": 138086446,
+        "month": "2026-10"
+      }
+    ]
+  }
+}

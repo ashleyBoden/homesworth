@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "result": {
+    "postcode": "NG20 8XQ",
+    "country": "England",
+    "region": "East Midlands",
+    "admin_district": "Mansfield",
+    "admin_ward": "Warsop Carrs",
+    "pfa": "Nottinghamshire",
+    "longitude": -1.183589,
+    "latitude": 53.205885,
+    "codes": {
+      "pfa": "E23000019"
+    }
+  }
+}
