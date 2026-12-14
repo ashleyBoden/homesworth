@@ -1,0 +1,451 @@
+{
+  "addressLookup": {
+    "result": {
+      "items": [
+        {
+          "propertyAddress": {
+            "street": "NEWTON STREET",
+            "locality": "MANCHESTER",
+            "town": "MANCHESTER",
+            "district": "MANCHESTER",
+            "county": "GREATER MANCHESTER",
+            "postcode": "M1 1AE"
+          }
+        }
+      ]
+    }
+  },
+  "sales": {
+    "locality=MANCHESTER": [],
+    "district=MANCHESTER": [
+      {
+        "pricePaid": 850000,
+        "transactionDate": "Thu, 21 Jul 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WILTON ROAD",
+          "locality": "CHORLTON CUM HARDY",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M21 9GS"
+        }
+      },
+      {
+        "pricePaid": 155000,
+        "transactionDate": "Tue, 19 Apr 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "CARRSWOOD ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M23 9HA"
+        }
+      },
+      {
+        "pricePaid": 260000,
+        "transactionDate": "Fri, 26 Aug 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "MELIDEN CRESCENT",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M22 5ED"
+        }
+      },
+      {
+        "pricePaid": 260000,
+        "transactionDate": "Fri, 09 Sep 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "AMBROSE GARDENS",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 2YF"
+        }
+      },
+      {
+        "pricePaid": 143000,
+        "transactionDate": "Thu, 01 Dec 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "ROCHDALE ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M9 5SH"
+        }
+      },
+      {
+        "pricePaid": 290000,
+        "transactionDate": "Fri, 21 Oct 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BUCKHURST ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M19 2DS"
+        }
+      },
+      {
+        "pricePaid": 193000,
+        "transactionDate": "Tue, 18 Jul 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "WILLIAMS ROAD",
+          "locality": "MOSTON",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M40 0AP"
+        }
+      },
+      {
+        "pricePaid": 325000,
+        "transactionDate": "Mon, 07 Aug 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "WORSLEY GROVE",
+          "locality": "LEVENSHULME",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M19 3AF"
+        }
+      },
+      {
+        "pricePaid": 212500,
+        "transactionDate": "Fri, 29 Sep 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "WILBRAHAM ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M21 0XB"
+        }
+      },
+      {
+        "pricePaid": 149000,
+        "transactionDate": "Fri, 24 Mar 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "HASLINGTON ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M22 5HR"
+        }
+      },
+      {
+        "pricePaid": 331500,
+        "transactionDate": "Wed, 06 Sep 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "ALBERBURY AVENUE",
+          "locality": "TIMPERLEY",
+          "town": "ALTRINCHAM",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "WA15 7LJ"
+        }
+      },
+      {
+        "pricePaid": 289950,
+        "transactionDate": "Fri, 20 Jan 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "KINNAIRD ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 4QL"
+        }
+      },
+      {
+        "pricePaid": 1340000,
+        "transactionDate": "Wed, 09 Oct 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "VICTORIA AVENUE",
+          "locality": "DIDSBURY",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 2RA"
+        }
+      },
+      {
+        "pricePaid": 220000,
+        "transactionDate": "Fri, 26 Apr 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BOWLER STREET",
+          "locality": "LEVENSHULME",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M19 2TY"
+        }
+      },
+      {
+        "pricePaid": 387000,
+        "transactionDate": "Tue, 10 Dec 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "VICARS ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M21 9JA"
+        }
+      },
+      {
+        "pricePaid": 291500,
+        "transactionDate": "Fri, 09 Aug 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "UPPERMILL DRIVE",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M19 1RU"
+        }
+      },
+      {
+        "pricePaid": 333000,
+        "transactionDate": "Fri, 17 May 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "WHITWORTH STREET",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M1 3NR"
+        }
+      },
+      {
+        "pricePaid": 282500,
+        "transactionDate": "Fri, 21 Jun 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "CLYDE ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 2WW"
+        }
+      },
+      {
+        "pricePaid": 385000,
+        "transactionDate": "Fri, 02 May 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "VICTORIA ROAD",
+          "locality": "NORTHENDEN",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M22 4JP"
+        }
+      },
+      {
+        "pricePaid": 570000,
+        "transactionDate": "Wed, 29 Oct 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "LONGFORD ROAD",
+          "locality": "CHORLTON CUM HARDY",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M21 9WW"
+        }
+      },
+      {
+        "pricePaid": 195000,
+        "transactionDate": "Fri, 10 Oct 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "BARLOW MOOR ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 2GJ"
+        }
+      },
+      {
+        "pricePaid": 105000,
+        "transactionDate": "Mon, 30 Jun 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BELTHORNE AVENUE",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M9 7DD"
+        }
+      },
+      {
+        "pricePaid": 195000,
+        "transactionDate": "Fri, 25 Apr 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "WILMSLOW ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 4LZ"
+        }
+      },
+      {
+        "pricePaid": 600000,
+        "transactionDate": "Fri, 18 Jul 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WARDLEY AVENUE",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M16 8WX"
+        }
+      },
+      {
+        "pricePaid": 302000,
+        "transactionDate": "Thu, 08 Jan 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "PALATINE ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 3JE"
+        }
+      },
+      {
+        "pricePaid": 625000,
+        "transactionDate": "Thu, 16 Apr 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "RUFFORD ROAD",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M16 8AE"
+        }
+      },
+      {
+        "pricePaid": 140000,
+        "transactionDate": "Tue, 08 Sep 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "SAMUEL OGDEN STREET",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M1 7AX"
+        }
+      },
+      {
+        "pricePaid": 775000,
+        "transactionDate": "Fri, 10 Apr 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "CRESSWELL GROVE",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M20 2NH"
+        }
+      },
+      {
+        "pricePaid": 170000,
+        "transactionDate": "Thu, 30 Apr 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "TALLIS STREET",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M12 5RQ"
+        }
+      },
+      {
+        "pricePaid": 190000,
+        "transactionDate": "Fri, 17 Apr 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "RATCLIFFE STREET",
+          "town": "MANCHESTER",
+          "district": "MANCHESTER",
+          "county": "GREATER MANCHESTER",
+          "postcode": "M19 3QH"
+        }
+      }
+    ]
+  }
+}

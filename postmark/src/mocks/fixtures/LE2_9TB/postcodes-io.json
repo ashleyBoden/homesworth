@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "result": {
+    "postcode": "LE2 9TB",
+    "country": "England",
+    "region": "East Midlands",
+    "admin_district": "Blaby",
+    "admin_ward": "Glen Parva",
+    "pfa": "Leicestershire",
+    "longitude": -1.169986,
+    "latitude": 52.582543,
+    "codes": {
+      "pfa": "E23000021"
+    }
+  }
+}

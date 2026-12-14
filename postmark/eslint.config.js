@@ -19,6 +19,11 @@ export default defineConfig([
     },
   },
   {
+    // Test helpers and tests aren't hot-reloaded, so fast refresh rules don't apply.
+    files: ['src/test/**/*.{js,jsx}', 'src/**/*.test.{js,jsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
+  {
     // Run by Node (Vercel functions, Playwright), not the browser.
     files: ['api/**/*.js', 'tests/**/*.js', 'playwright.config.js'],
     languageOptions: { globals: globals.node },

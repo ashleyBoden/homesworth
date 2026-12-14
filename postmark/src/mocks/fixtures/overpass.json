@@ -1,0 +1,129 @@
+{
+  "version": 0.6,
+  "generator": "src/mockData/sampleOverpass.json, moved to sit around LE2 9TB",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1,
+      "lat": 52.5775279,
+      "lon": -1.1646835,
+      "tags": {
+        "shop": "supermarket",
+        "name": "Heron Foods"
+      }
+    },
+    {
+      "type": "way",
+      "id": 2,
+      "center": {
+        "lat": 52.579877,
+        "lon": -1.1617664
+      },
+      "tags": {
+        "shop": "supermarket",
+        "name": "Tesco Extra",
+        "brand": "Tesco"
+      }
+    },
+    {
+      "type": "way",
+      "id": 3,
+      "center": {
+        "lat": 52.5812837,
+        "lon": -1.1765554
+      },
+      "tags": {
+        "shop": "supermarket",
+        "brand": "Aldi"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4,
+      "lat": 52.5779586,
+      "lon": -1.1648615,
+      "tags": {
+        "leisure": "fitness_centre",
+        "name": "Gym Beasts"
+      }
+    },
+    {
+      "type": "way",
+      "id": 5,
+      "center": {
+        "lat": 52.5859953,
+        "lon": -1.160011
+      },
+      "tags": {
+        "leisure": "sports_centre",
+        "name": "Ken Martin Leisure Centre"
+      }
+    },
+    {
+      "type": "way",
+      "id": 6,
+      "center": {
+        "lat": 52.5807923,
+        "lon": -1.1734324
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Rufford Primary and Nursery School",
+        "school": "primary"
+      }
+    },
+    {
+      "type": "way",
+      "id": 7,
+      "center": {
+        "lat": 52.5843061,
+        "lon": -1.1630372
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "The Bulwell Academy",
+        "school": "secondary"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8,
+      "lat": 52.578355,
+      "lon": -1.164048,
+      "tags": {
+        "railway": "station",
+        "name": "Bulwell"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9,
+      "lat": 52.578655,
+      "lon": -1.163448,
+      "tags": {
+        "railway": "tram_stop",
+        "name": "Bulwell"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10,
+      "lat": 52.578355,
+      "lon": -1.168548,
+      "tags": {
+        "highway": "bus_stop",
+        "name": "Highbury Road"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11,
+      "lat": 52.575655,
+      "lon": -1.170648,
+      "tags": {
+        "highway": "bus_stop",
+        "name": "Ragdale Road"
+      }
+    }
+  ]
+}

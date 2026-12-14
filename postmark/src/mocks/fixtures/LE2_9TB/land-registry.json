@@ -1,0 +1,472 @@
+{
+  "addressLookup": {
+    "result": {
+      "items": [
+        {
+          "propertyAddress": {
+            "street": "NAVIGATION DRIVE",
+            "locality": "GLEN PARVA",
+            "town": "LEICESTER",
+            "district": "BLABY",
+            "county": "LEICESTERSHIRE",
+            "postcode": "LE2 9TB"
+          }
+        }
+      ]
+    }
+  },
+  "sales": {
+    "locality=GLEN PARVA": [
+      {
+        "pricePaid": 190000,
+        "transactionDate": "Wed, 04 May 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "EDWARD DRIVE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9UR"
+        }
+      },
+      {
+        "pricePaid": 205000,
+        "transactionDate": "Fri, 06 May 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "FOXHILL DRIVE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9NR"
+        }
+      },
+      {
+        "pricePaid": 330000,
+        "transactionDate": "Mon, 23 May 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "PARSONS DRIVE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9NS"
+        }
+      },
+      {
+        "pricePaid": 230000,
+        "transactionDate": "Mon, 28 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "SONNING WAY",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9RU"
+        }
+      },
+      {
+        "pricePaid": 230000,
+        "transactionDate": "Wed, 16 Feb 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "NEW BRIDGE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TG"
+        }
+      },
+      {
+        "pricePaid": 192300,
+        "transactionDate": "Fri, 19 Aug 2022",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BLUE BANKS AVENUE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9JA"
+        }
+      },
+      {
+        "pricePaid": 275000,
+        "transactionDate": "Thu, 14 Sep 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WESTLEIGH ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TP"
+        }
+      },
+      {
+        "pricePaid": 205000,
+        "transactionDate": "Fri, 14 Apr 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "KNIGHTSBRIDGE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TZ"
+        }
+      },
+      {
+        "pricePaid": 223500,
+        "transactionDate": "Fri, 13 Jan 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "NEW BRIDGE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TG"
+        }
+      },
+      {
+        "pricePaid": 169000,
+        "transactionDate": "Fri, 10 Feb 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "LITTLE GLEN ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9DH"
+        }
+      },
+      {
+        "pricePaid": 665000,
+        "transactionDate": "Fri, 15 Sep 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "LEICESTER ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9HJ"
+        }
+      },
+      {
+        "pricePaid": 295000,
+        "transactionDate": "Fri, 08 Sep 2023",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "WEST VIEW AVENUE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9JT"
+        }
+      },
+      {
+        "pricePaid": 215000,
+        "transactionDate": "Fri, 02 Aug 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "PARSONS DRIVE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9NS"
+        }
+      },
+      {
+        "pricePaid": 210000,
+        "transactionDate": "Mon, 30 Sep 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "KNIGHTSBRIDGE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TZ"
+        }
+      },
+      {
+        "pricePaid": 166500,
+        "transactionDate": "Fri, 21 Jun 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "HILLSBOROUGH CLOSE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "LEICESTER",
+          "county": "LEICESTER",
+          "postcode": "LE2 9QQ"
+        }
+      },
+      {
+        "pricePaid": 260000,
+        "transactionDate": "Thu, 28 Nov 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "GROSVENOR CLOSE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9UG"
+        }
+      },
+      {
+        "pricePaid": 240000,
+        "transactionDate": "Thu, 01 Feb 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "WESTLEIGH ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TP"
+        }
+      },
+      {
+        "pricePaid": 230500,
+        "transactionDate": "Mon, 16 Dec 2024",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "HILLSBOROUGH ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "LEICESTER",
+          "county": "LEICESTER",
+          "postcode": "LE2 9PP"
+        }
+      },
+      {
+        "pricePaid": 260000,
+        "transactionDate": "Fri, 22 Aug 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "LITTLE GLEN ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TW"
+        }
+      },
+      {
+        "pricePaid": 255000,
+        "transactionDate": "Thu, 20 Nov 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "SOUTHFIELD CLOSE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9NW"
+        }
+      },
+      {
+        "pricePaid": 178000,
+        "transactionDate": "Wed, 30 Jul 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "BRADSHAW AVENUE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9PZ"
+        }
+      },
+      {
+        "pricePaid": 125000,
+        "transactionDate": "Fri, 31 Oct 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/flat-maisonette"
+        },
+        "propertyAddress": {
+          "street": "LITTLE GLEN ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9DH"
+        }
+      },
+      {
+        "pricePaid": 300000,
+        "transactionDate": "Wed, 09 Apr 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "GREENDALE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9HB"
+        }
+      },
+      {
+        "pricePaid": 189000,
+        "transactionDate": "Thu, 17 Apr 2025",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "KNIGHTSBRIDGE ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TZ"
+        }
+      },
+      {
+        "pricePaid": 218000,
+        "transactionDate": "Fri, 01 May 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "TRAFALGAR WAY",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9UP"
+        }
+      },
+      {
+        "pricePaid": 550000,
+        "transactionDate": "Tue, 10 Mar 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "WOODBANK",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9QP"
+        }
+      },
+      {
+        "pricePaid": 255000,
+        "transactionDate": "Fri, 31 Jul 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "CHELSEA CLOSE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9UN"
+        }
+      },
+      {
+        "pricePaid": 320000,
+        "transactionDate": "Fri, 22 May 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/semi-detached"
+        },
+        "propertyAddress": {
+          "street": "LITTLE GLEN ROAD",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9TX"
+        }
+      },
+      {
+        "pricePaid": 423000,
+        "transactionDate": "Fri, 21 Aug 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/detached"
+        },
+        "propertyAddress": {
+          "street": "HALL CLOSE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "BLABY",
+          "county": "LEICESTERSHIRE",
+          "postcode": "LE2 9HZ"
+        }
+      },
+      {
+        "pricePaid": 210000,
+        "transactionDate": "Fri, 26 Jun 2026",
+        "propertyType": {
+          "_about": "http://landregistry.data.gov.uk/def/common/terraced"
+        },
+        "propertyAddress": {
+          "street": "GRANGE DRIVE",
+          "locality": "GLEN PARVA",
+          "town": "LEICESTER",
+          "district": "LEICESTER",
+          "county": "LEICESTER",
+          "postcode": "LE2 9PJ"
+        }
+      }
+    ]
+  }
+}
