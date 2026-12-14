@@ -27,7 +27,9 @@ describe("Results page", () => {
     // 4. Check what's inside the card. `within` limits the search to it.
     //    15 is the average of the 4 sampled months in
     //    src/mocks/fixtures/LE2_9TB/police-uk.json (15, 14, 15 and 16).
-    expect(within(crimeCard).getByText("Average crimes a month")).toBeInTheDocument();
+    expect(
+      within(crimeCard).getByText("Average crimes a month"),
+    ).toBeInTheDocument();
     expect(within(crimeCard).getByText("15")).toBeInTheDocument();
 
     // 5. The score card shows the overall score. The ring's number is hidden
@@ -36,7 +38,34 @@ describe("Results page", () => {
     //    <dialog> inside the card) repeats the score, so it's ignored here.
     const scoreCard = screen.getByRole("region", { name: "Homesworth score" });
     expect(
-      within(scoreCard).getByText(/^\d+\.\d out of 10$/, { ignore: "dialog *" }),
+      within(scoreCard).getByText(/^\d+\.\d out of 10$/, {
+        ignore: "dialog *",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a no-data crime card and leaves crime out of the score for Greater Manchester", async () => {
+    const { postcode } = setScenario("greaterManchester");
+
+    renderResults(postcode);
+
+    const crimeCard = await screen.findByRole(
+      "region",
+      { name: "Crime" },
+      { timeout: 3000 },
+    );
+
+    expect(
+      within(crimeCard).queryByText("Average crimes a month"),
+    ).not.toBeInTheDocument();
+
+    const scoreCard = screen.getByRole("region", { name: "Homesworth score" });
+    expect(within(scoreCard).getByText("No data")).toBeInTheDocument();
+
+    expect(
+      within(crimeCard).getByText(
+        "Greater Manchester Police doesn't publish crime data to police.uk, so we can't show crime for this area.",
+      ),
     ).toBeInTheDocument();
   });
 });
