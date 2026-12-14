@@ -42,6 +42,7 @@ export default function CrimeCard({
   mostCommonCategory,
   sampled,
   missing = 0,
+  unpublishedMonth = null,
   trend,
   unavailableMessage,
   className = "",
@@ -81,7 +82,10 @@ export default function CrimeCard({
             </div>
           </div>
           <p className={styles.note}>
-            Based on {sampled} months sampled across the last year
+            Based on {sampled} months sampled quarterly,{" "}
+            {formatMonthShort(first)} to {formatMonthShort(last)}
+            {unpublishedMonth &&
+              ` · ${formatMonthShort(unpublishedMonth)} not yet published`}
             {missing > 0 &&
               ` · ${missing} ${missing === 1 ? "month" : "months"} unavailable`}
           </p>
