@@ -7,7 +7,7 @@
 // The extra handlers are removed after each test (see src/test/setup.js).
 import { http, HttpResponse } from "msw";
 import { server } from "./server";
-import { POLICE_UK } from "./handlers";
+import { handlers, LAND_REGISTRY, POLICE_UK } from "./handlers";
 
 export const scenarios = {
   // Glen Parva, Leicester: normal data from every API.
@@ -16,7 +16,17 @@ export const scenarios = {
   // Too few sales in the Warsop Vale locality (trimmed to 10), so the Land
   // Registry search widens to the Mansfield district. There's no crime
   // fixture, so Police UK returns no crimes ("No crime data available").
-  warsopVale: { postcode: "NG20 8XQ" },
+  noSalesPostcode: {
+    postcode: "NG20 8XQ",
+    handlers: [
+      http.get(LAND_REGISTRY, ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        if (query.has("propertyAddress.locality")) {
+          return HttpResponse.json({ result: { items: [] } });
+        }
+      }),
+    ],
+  },
 
   // Bulwell, Nottingham: Nottinghamshire hasn't published the latest month
   // (2026-10 has no crimes), so the crime window moves back a month.
