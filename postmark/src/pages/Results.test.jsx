@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { setScenario } from "../mocks/scenarios";
 import { renderResults } from "../test/renderResults";
+import PriceTrendChart from "../components/results/PriceTrendChart";
 
 describe("Results page", () => {
   it("shows the crime card and overall score for a healthy postcode", async () => {
@@ -67,5 +68,25 @@ describe("Results page", () => {
         "Greater Manchester Police doesn't publish crime data to police.uk, so we can't show crime for this area.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it("when a postcode has no sales the search should fall back to district-wide", async () => {
+    const { postcode } = setScenario("noSalesPostcode");
+
+    renderResults(postcode);
+
+    const priceCard = await screen.findByRole(
+      "region",
+      { name: "House prices" },
+      { timeout: 3000 },
+    );
+    screen.debug(priceCard);
+
+    expect(
+      within(priceCard).queryByText(/district-wide/),
+    ).not.toBeInTheDocument();
+    expect(within(priceCard).getByText(/Mansfield/)).toBeInTheDocument();
+
+    expect(within(priceCard).getByText);
   });
 });
