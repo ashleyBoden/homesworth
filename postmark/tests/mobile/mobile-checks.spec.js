@@ -355,7 +355,7 @@ test.describe("results – adjust panel", () => {
     expect(new URL(page.url()).pathname).toBe(path);
     // Still showing the results, not loading them again.
     await expect(page.locator("h1", { hasText: postcode })).toBeVisible();
-    await expect(page.getByText("Scoring your postcode...")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /^Scoring / })).toHaveCount(0);
   });
 
   test("desktop: no bottom bar, the score card's button opens the drawer", async ({ page, baseURL }) => {
@@ -825,6 +825,6 @@ test.describe("results – postcode not found", () => {
     await input.fill(RETRY_POSTCODE);
     await input.press("Enter");
     await expect(page.getByRole("heading", { name: "We couldn't find that postcode" })).toHaveCount(0);
-    await expect(page.getByText("Scoring your postcode...")).toBeVisible();
+    await expect(page.getByRole("heading", { name: `Scoring ${RETRY_POSTCODE}` })).toBeVisible();
   });
 });
