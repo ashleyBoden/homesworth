@@ -1,0 +1,315 @@
+/* Results loading screen. The cream page and pink glow at the top come from
+   the body while Results is mounted (Results.module.css, .page). */
+
+/* Nav height: 20px padding + 44px row + 20px padding (16px on mobile). */
+.screen {
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100dvh - 84px);
+  display: flex;
+  justify-content: center;
+}
+
+/* The header matches Home's while loading: no "New search" yet. */
+:global(body):has(.screen) :global([data-nav-new-search]) {
+  display: none;
+}
+
+.column {
+  position: relative; /* above the blobs */
+  z-index: 1;
+  width: 100%;
+  max-width: 600px;
+  padding: 56px 0 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* House icon inside a slowly spinning pastel ring. Only the ring layer
+   rotates; the cream inner circle and icon stay still. */
+.ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  margin-bottom: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--pink-200),
+    var(--lilac-200),
+    var(--peach-300),
+    var(--pink-200)
+  );
+  animation: spin 6s linear infinite;
+}
+
+.ringInner {
+  position: relative;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 50%;
+  background: var(--page);
+  display: grid;
+  place-items: center;
+}
+
+.house {
+  width: 40%;
+  height: 40%;
+  color: var(--accent);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.heading {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.subheading {
+  margin-top: 10px;
+  font-size: 17px;
+  color: var(--text-muted);
+}
+
+/* Frosted step card. */
+.card {
+  width: 100%;
+  margin-top: 36px;
+  padding: 28px 32px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(233, 213, 255, 0.9);
+  border-radius: 28px;
+  box-shadow: 0 24px 48px -24px rgba(147, 51, 234, 0.28);
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.markerSlot {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.done {
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #E11D74, var(--accent));
+  color: #FFFFFF;
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+}
+
+.failed {
+  width: 24px;
+  height: 24px;
+  background: var(--tile);
+  box-shadow: 0 0 0 1px var(--border);
+  color: var(--text-subtle);
+}
+
+.running {
+  width: 12px;
+  height: 12px;
+  background: var(--purple-500);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.waiting {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--step-waiting);
+}
+
+.runningStep .label {
+  font-weight: 600;
+}
+
+.waitingStep .label {
+  color: var(--text-faint);
+}
+
+.failedStep .label {
+  color: var(--text-subtle);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.45);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(168, 85, 247, 0);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* "Step X of 4" and the progress bar (desktop only). */
+.footer {
+  margin-top: 26px;
+}
+
+.footerText {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.track {
+  margin-top: 10px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--lilac-50);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: calc(var(--progress) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #E11D74, var(--accent));
+  transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Where the running step's data comes from. */
+.tip {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1px var(--lilac-100);
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.tipIcon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .screen {
+    min-height: calc(100dvh - 76px);
+  }
+
+  /* The header shows only the logo while loading. */
+  :global(body):has(.screen) :global([data-nav-links]) {
+    display: none;
+  }
+
+  .column {
+    padding: 32px 24px 64px;
+  }
+
+  .ring {
+    width: 76px;
+    height: 76px;
+    margin-bottom: 22px;
+  }
+
+  .ringInner {
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+  }
+
+  .heading {
+    font-size: 30px;
+  }
+
+  .subheading {
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .card {
+    margin-top: 28px;
+    padding: 22px 22px;
+    border-radius: 24px;
+  }
+
+  .steps {
+    gap: 16px;
+  }
+
+  .step {
+    font-size: 15px;
+  }
+
+  .footer {
+    display: none;
+  }
+
+  /* Plain centred text on mobile. */
+  .tip {
+    display: block;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .tipIcon {
+    display: none;
+  }
+}

@@ -25,6 +25,7 @@ Tests live next to the code they test, named `*.test.jsx` (or `.test.js`), anywh
 | `src/mocks/fixtures/` | The saved responses the handlers return |
 | `src/mocks/scenarios.js` | Named scenarios and `setScenario()` |
 | `src/pages/Results.test.jsx` | The example test |
+| `src/pages/ResultsLoading.test.jsx` | The loading screen's steps follow the API calls; a failed API still finishes loading |
 
 The setup file also:
 
@@ -70,6 +71,10 @@ server.use(http.get(LAND_REGISTRY, () => new HttpResponse(null, { status: 500 })
 ```
 
 Add `{ once: true }` as a third argument to `http.get` to answer only the first matching request (see `policeRateLimited`). If you'll reuse an override, add it to `scenarios.js` as a named scenario with a `handlers` list.
+
+### Holding a request
+
+To check what shows while a request is in flight (as `ResultsLoading.test.jsx` does), add a handler that waits on a promise you resolve in the test and then returns nothing. MSW then falls through to the normal handler, so the request gets its usual fixture once released.
 
 ## Fixtures
 
