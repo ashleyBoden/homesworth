@@ -153,7 +153,7 @@ test.describe("results – layout", () => {
       await expect(page.locator(`[id="${salesId}"]`).getByRole("listitem").first()).toBeVisible();
     }
 
-    // Closest only: no second-closest places anywhere.
+    // Closest only: no "Second closest" labels anywhere.
     await expect(page.getByText("Second closest")).toHaveCount(0);
     const schools = page.locator("section", { has: page.getByRole("heading", { name: "Schools" }) });
     for (const tab of await schools.getByRole("tab").all()) {
@@ -161,11 +161,20 @@ test.describe("results – layout", () => {
       expect(await schools.getByRole("tabpanel").getByRole("listitem").count()).toBeLessThanOrEqual(1);
     }
     const amenities = page.locator("section", { has: page.getByRole("heading", { name: "Nearby amenities" }) });
-    for (const name of ["Supermarkets", "Gyms"]) {
-      // The heading row's parent holds the count and the closest place.
-      const block = amenities.getByRole("heading", { name, level: 3 }).locator("xpath=../..");
-      expect(await block.getByRole("listitem").count()).toBeLessThanOrEqual(1);
-      await expect(block.getByText(/within 1 km|Couldn't load/)).toBeVisible();
+    // Amenities: one row per type. Rows with more places open one at a time to
+    // show up to three more and the count; the rest have no button to open.
+    await expect(amenities.getByRole("heading", { level: 3 })).toHaveCount(2);
+    const rows = amenities.locator("button[aria-expanded]");
+    for (const row of await rows.all()) {
+      await expect(row).toHaveAttribute("aria-expanded", "false");
+      await row.tap();
+      await expect(row).toHaveAttribute("aria-expanded", "true");
+      await expect(amenities.locator('button[aria-expanded="true"]')).toHaveCount(1);
+      const more = await amenities.getByRole("listitem").count();
+      expect(more).toBeGreaterThanOrEqual(1);
+      expect(more).toBeLessThanOrEqual(3);
+      // Only the open row's count shows; the other one is hidden.
+      await expect(amenities.getByText(/within 1 km$/).filter({ visible: true })).toHaveCount(1);
     }
 
     await checkPage(page, testInfo, "results-expanded");

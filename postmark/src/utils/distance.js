@@ -39,6 +39,11 @@ export function findNearestPlaces(places, n = 2) {
   return places ? [...places].sort(compareDistances).slice(0, n) : [];
 }
 
+// "500 m" or "1.2 km", for the mobile rows.
+export function shortDistance(distance) {
+  return convertKmToMetres(distance, true).replace(/ metres$/, " m");
+}
+
 export function convertKmToMetres(distance, includeText) {
   const roundedDistance = Math.round((distance * 1000) / 100) * 100;
 

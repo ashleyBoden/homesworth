@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { setScenario } from "../mocks/scenarios";
 import { renderResults } from "../test/renderResults";
-import PriceTrendChart from "../components/results/PriceTrendChart";
 
 describe("Results page", () => {
   it("shows the crime card and overall score for a healthy postcode", async () => {

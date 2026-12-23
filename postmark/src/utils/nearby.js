@@ -1,6 +1,7 @@
-// Amenities and schools are counted and scored within 1 km. When there are
-// fewer than two of a type within 1 km, the nearest places are looked for
-// within this wider radius instead.
+// Amenities and schools are counted and scored within 1 km. When there are too
+// few of a type within 1 km, the nearest places are looked for within this
+// wider radius instead (see useWiderAmenities for supermarkets and gyms, and
+// Results.jsx for schools).
 export const NEARBY_RADIUS_KM = 5;
 const COUNT_RADIUS_KM = 1;
 
@@ -8,8 +9,7 @@ const COUNT_RADIUS_KM = 1;
 // is shown instead.
 export const isNamed = (place) => Boolean(place.name);
 
-// Which places to show as the nearest for one category ("supermarkets",
-// "gyms" or "schools"), given the 1 km `places` and the state of the wider
+// Which places to show as the nearest for one category ("schools"), given the 1 km `places` and the state of the wider
 // search, `nearby`: { status: "loading" | "done" | "failed", widened, ...lists }.
 //
 // `radiusKm` is how far has actually been searched, for "No … within" messages.
