@@ -1,7 +1,16 @@
 import { straightLineDistance } from "../utils/distance";
-import { isSchoolOfType, schoolTypes } from "../utils/schoolTypes";
+import {
+  isSchoolInList,
+  isSpecialSchool,
+  parseAge,
+  schoolTypes,
+} from "../utils/schoolTypes";
 import overpassSample from "../mockData/sampleOverpass.json";
-import { nearbyQuery, overpassQuery } from "./queries/overpassQuery";
+import {
+  nearbyQuery,
+  overpassQuery,
+  specialSchoolsQuery,
+} from "./queries/overpassQuery";
 import { OVERPASS_SERVERS } from "../constants/overpassServers";
 import { CATEGORIES } from "../constants/criteria";
 import { NEARBY_RADIUS_KM, isNamed } from "../utils/nearby";
@@ -68,6 +77,9 @@ const brandedName = (el) => ({ name: el.tags.name ?? el.tags.brand ?? "" });
 const schoolDetails = (el) => ({
   name: el.tags.name ?? el.tags.brand ?? el.tags["addr:housename"] ?? "",
   types: schoolTypes(el.tags),
+  special: isSpecialSchool(el.tags),
+  minAge: parseAge(el.tags.min_age),
+  maxAge: parseAge(el.tags.max_age),
 });
 
 // The places in `elements` that match, with their distance from the postcode.
@@ -117,8 +129,10 @@ export async function OverpassAPI(latitude, longitude) {
   );
 
   // Which categories need the wider search for their nearest places. Only
-  // places with a name can be shown, so only those count here. Skipped in
-  // development, where the data is a fixed sample.
+  // places with a name can be shown, so only those count here. Schools count
+  // mainstream ones only: special schools have their own wider search
+  // (`fetchSpecialSchools`). Skipped in development, where the data is a
+  // fixed sample.
   const fewNamed = (list) => list.filter(isNamed).length < PLACES_SHOWN;
   const needsWidening = {
     supermarkets: !inDev && fewNamed(supermarketData),
@@ -126,7 +140,9 @@ export async function OverpassAPI(latitude, longitude) {
     schools:
       !inDev &&
       SCHOOL_TYPE_IDS.some((type) =>
-        fewNamed(schoolData.filter((s) => isSchoolOfType(s, type))),
+        fewNamed(
+          schoolData.filter((s) => isSchoolInList(s, "mainstream", type)),
+        ),
       ),
   };
 
@@ -160,4 +176,21 @@ export async function OverpassNearbyAPI(latitude, longitude, needs) {
     ...(needs.gyms && { gyms: places(isGym, brandedName) }),
     ...(needs.schools && { schools: places(isSchool, schoolDetails) }),
   };
+}
+
+// Special schools within `radiusKm`, with their distance from the postcode.
+// Only fetches: what to search and when is up to the caller
+// (useSpecialSchools), so a cache can sit in front of this later.
+export async function fetchSpecialSchools(latitude, longitude, radiusKm) {
+  const overpassJson = await fetchFromOverpass(
+    specialSchoolsQuery(latitude, longitude, radiusKm * 1000),
+    NEARBY_TIMEOUT_MS,
+  );
+  return placesFrom(
+    overpassJson.elements,
+    latitude,
+    longitude,
+    (el) => isSchool(el) && isSpecialSchool(el.tags),
+    schoolDetails,
+  );
 }

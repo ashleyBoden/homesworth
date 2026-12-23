@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import styles from "./Results.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
+import useSchoolFilter from "../hooks/useSchoolFilter";
 import { calculateScores } from "../utils/scoring";
 import { OverpassAPI, OverpassNearbyAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
@@ -40,6 +41,8 @@ export default function Results({ criteria, setCriteria }) {
   const location = useLocation();
   const { postcode } = location.state;
   const isMobile = useMediaQuery(MOBILE_QUERY);
+  // Mainstream, special or both: what the Schools card shows and scores.
+  const [schoolFilter, setSchoolFilter] = useSchoolFilter();
   const [locationData, setLocationData] = useState(null);
   const [error, setError] = useState(null);
   const [notFound, setNotFound] = useState(false);
@@ -231,6 +234,7 @@ export default function Results({ criteria, setCriteria }) {
       total,
       nearestCityDistance: commuteData?.cities[0]?.distance,
       overpass: overpassApiFailed ? null : overpassData,
+      schoolFilter,
     },
     criteria,
   );
@@ -388,6 +392,10 @@ export default function Results({ criteria, setCriteria }) {
               schools={overpassData?.schoolData}
               nearby={nearby}
               failed={overpassApiFailed}
+              latitude={locationData.result.latitude}
+              longitude={locationData.result.longitude}
+              filter={schoolFilter}
+              onFilterChange={setSchoolFilter}
             />
             <AmenitiesCard
               compact={isMobile}

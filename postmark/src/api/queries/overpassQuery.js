@@ -58,3 +58,13 @@ export function nearbyQuery(latitude, longitude, needs, radiusMetres) {
     out tags center;
     `;
 }
+
+// Special schools only, within `radiusMetres`. `school:type` is usually a
+// list ("academy;special"), so "special" is matched as one item in it.
+export function specialSchoolsQuery(latitude, longitude, radiusMetres) {
+  return `
+    [out:json][timeout:25];
+    nwr["amenity"="school"]["school:type"~"(^|;) *special *(;|$)"](around:${radiusMetres}, ${latitude}, ${longitude});
+    out center tags;
+    `;
+}

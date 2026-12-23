@@ -10,8 +10,9 @@
 import crimeLastUpdated from "./crime-last-updated.json";
 import invalidPostcode from "./invalid-postcode.json";
 import overpass from "./overpass.json";
+import overpassSpecial from "./overpass-special.json";
 
-export { crimeLastUpdated, invalidPostcode, overpass };
+export { crimeLastUpdated, invalidPostcode, overpass, overpassSpecial };
 
 const files = import.meta.glob("./*/*.json", { eager: true, import: "default" });
 

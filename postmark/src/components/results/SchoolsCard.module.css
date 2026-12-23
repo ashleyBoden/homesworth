@@ -1,3 +1,13 @@
+/* Heading on the left, the school type menu opposite. The 44px menu button
+   overflows the heading's line, as in the design. */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: 27px;
+}
+
 .tabs {
   position: relative;
   display: grid;
@@ -71,7 +81,8 @@
   }
 }
 
-.panel > p {
+.panel > p,
+.panel > .notice {
   grid-column: 1 / -1;
   margin-top: 0;
 }
@@ -87,6 +98,73 @@
   margin-top: 8px;
 }
 
-.panelCompact > p {
+.panelCompact > p,
+.panelCompact > .notice {
   margin-top: 4px;
+}
+
+/* Special schools: the wider search running, or failed. */
+.notice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: var(--radius-tile);
+  background: var(--tile);
+}
+
+.noticeTitle {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.noticeDetail {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-subtle);
+}
+
+.retry {
+  flex-shrink: 0;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 1px solid var(--lilac-300);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: #6B21A8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.retry:hover {
+  background: #F5EDFF;
+}
+
+/* In a mobile row it sits on the right, in place of the distance. */
+li > .retry {
+  align-self: center;
+  margin-top: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Each results card is its own stacking context (Results.module.css sets
+   `will-change: transform`), so while the menu is open the card is lifted
+   above the cards after it. */
+.card:has([aria-haspopup="menu"][aria-expanded="true"]) {
+  position: relative;
+  z-index: 5;
 }
