@@ -42,6 +42,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 
 afterEach(() => {
   cleanup(); // unmount whatever the test rendered
+  localStorage.clear(); // e.g. the remembered Schools filter
   server.resetHandlers(); // drop handlers added with server.use / setScenario
   if (unhandledRequests.length > 0) {
     const requests = unhandledRequests.splice(0).join("\n  ");

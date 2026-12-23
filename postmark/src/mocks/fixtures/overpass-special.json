@@ -1,0 +1,77 @@
+{
+  "version": 0.6,
+  "generator": "Made-up special schools around LE2 9TB, for the Schools filter tests",
+  "elements": [
+    {
+      "type": "way",
+      "id": 101,
+      "center": {
+        "lat": 52.5879389,
+        "lon": -1.169986
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Meadow View Special School",
+        "school:type": "community;special",
+        "min_age": "4",
+        "max_age": "11"
+      }
+    },
+    {
+      "type": "way",
+      "id": 102,
+      "center": {
+        "lat": 52.582543,
+        "lon": -1.1403845
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Willow Tree School",
+        "school:type": "independent;special"
+      }
+    },
+    {
+      "type": "way",
+      "id": 103,
+      "center": {
+        "lat": 52.5555634,
+        "lon": -1.169986
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Brookside Academy",
+        "school:type": "academy;special",
+        "min_age": "11",
+        "max_age": "19"
+      }
+    },
+    {
+      "type": "way",
+      "id": 104,
+      "center": {
+        "lat": 52.8523393,
+        "lon": -1.169986
+      },
+      "tags": {
+        "amenity": "school",
+        "name": "Little Acorns School",
+        "school:type": "special",
+        "min_age": "2",
+        "max_age": "5"
+      }
+    },
+    {
+      "type": "node",
+      "id": 105,
+      "lat": 52.582543,
+      "lon": -2.946078,
+      "tags": {
+        "amenity": "school",
+        "name": "Riverside Special School",
+        "school:type": "foundation;special",
+        "min_age": "3",
+        "max_age": "11"
+      }
+    }
+  ]
+}

@@ -7,11 +7,13 @@
 // `server.use(...)` (or a scenario in scenarios.js); it's removed after the test.
 import { http, HttpResponse } from "msw";
 import { OVERPASS_SERVERS } from "../constants/overpassServers";
+import { straightLineDistance } from "../utils/distance";
 import {
   crimeLastUpdated,
   fixturesByPostcode,
   invalidPostcode,
   overpass,
+  overpassSpecial,
 } from "./fixtures";
 
 export const POSTCODES_IO = "https://api.postcodes.io";
@@ -46,6 +48,40 @@ function salesFor(area) {
 }
 
 const noLandRegistryItems = { result: { items: [] } };
+
+// The school search in an Overpass query: its radius in km and centre, or
+// null when the query doesn't ask for schools. Matches both
+// nwr["amenity"="school"](around:1000, lat, lon) and the special schools
+// query, which has a `school:type` filter before the radius.
+const SCHOOL_SEARCH =
+  /\["amenity"="school"\].*?\(around:\s*(\d+),\s*([-\d.]+),\s*([-\d.]+)\)/;
+
+export function schoolSearchIn(query) {
+  const match = query.match(SCHOOL_SEARCH);
+  if (!match) return null;
+  const [, metres, lat, lon] = match;
+  return { radiusKm: Number(metres) / 1000, lat: Number(lat), lon: Number(lon) };
+}
+
+// Whether a query is the special schools search (fetchSpecialSchools).
+export const isSpecialSchoolsQuery = (query) => query.includes("school:type");
+
+// The special schools fixture's elements within the query's school search.
+export function specialSchoolsWithin(query, elements = overpassSpecial.elements) {
+  const search = schoolSearchIn(query);
+  if (!search) return [];
+  return elements.filter((el) => {
+    const { lat, lon } = el.center ?? el;
+    return (
+      straightLineDistance(search.lat, search.lon, lat, lon) <= search.radiusKm
+    );
+  });
+}
+
+// The query text an Overpass request was sent with.
+export async function overpassQueryOf(request) {
+  return new URLSearchParams(await request.text()).get("data") ?? "";
+}
 
 export const handlers = [
   // postcodes.io: postcode lookup. Unknown postcodes get the real 404 body.
@@ -112,8 +148,19 @@ export const handlers = [
   }),
 
   // Overpass: the NextGIS proxy (/api/nextgisapi) and the public fallbacks.
-  // Every search gets the same places.
+  // Every search gets the same places, plus the special schools within its
+  // school search radius (overpass-special.json). The special schools search
+  // gets only those.
   ...OVERPASS_SERVERS.map((server) =>
-    http.post(server, () => HttpResponse.json(overpass)),
+    http.post(server, async ({ request }) => {
+      const query = await overpassQueryOf(request);
+      const special = specialSchoolsWithin(query);
+      return HttpResponse.json({
+        ...overpass,
+        elements: isSpecialSchoolsQuery(query)
+          ? special
+          : [...overpass.elements, ...special],
+      });
+    }),
   ),
 ];
