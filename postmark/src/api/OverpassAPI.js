@@ -41,9 +41,17 @@ async function fetchFromOverpass(query, timeoutMs = 25000) {
         throw new Error(`Server ${server} failed: trying fallback server...`);
       }
 
+      const json = await res.json();
+      // Overpass can time out or run out of memory and still answer 200, with
+      // whatever it had found so far (often nothing) and the error in
+      // `remark`. That's a failure, not an empty result.
+      if (/runtime error/i.test(json.remark ?? "")) {
+        throw new Error(json.remark);
+      }
+
       if (inDev) console.log(`Server used: ${server}`);
 
-      return await res.json();
+      return json;
     } catch (err) {
       console.error(`${err.message} - ${server}`);
     }
