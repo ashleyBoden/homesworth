@@ -1,3 +1,6 @@
 .vercel
 .env*
 node_modules/
+
+# Local learning notes (explain-code), never committed
+docs/learning/
