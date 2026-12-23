@@ -188,14 +188,14 @@ section.compactCard {
   font-size: 14px;
   line-height: 1.35;
   color: var(--text-muted);
-}
-
-/* A faint line between places, so it's clear which distance goes with which
-   name when names wrap. */
-.morePlace + .morePlace {
-  margin-top: 10px;
+  /* A faint line above each place, including the first (under the closest
+     one), so it's clear which distance goes with which name when names wrap. */
   padding-top: 10px;
   border-top: 1px solid rgba(110, 87, 99, 0.14);
+}
+
+.morePlace + .morePlace {
+  margin-top: 10px;
 }
 
 .moreName {
