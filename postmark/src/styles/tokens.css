@@ -16,6 +16,11 @@
   --lilac-300: #C084FC;
   --tile-pink: #FDECF5;
   --pink-200: #FBCFE8;
+  --lilac-50: #F3E8FF;
+  --purple-500: #A855F7;
+  --peach-300: #FDBA74;
+  --text-faint: #76606C;     /* Waiting labels; 5.7:1 on white */
+  --step-waiting: #E2D6E8;   /* Outline of a waiting loading step */
 
   /* Gradients */
   --cta-gradient: linear-gradient(135deg, #E11D74, #9333EA);

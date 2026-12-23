@@ -80,13 +80,35 @@ describe("Results page", () => {
       { name: "House prices" },
       { timeout: 3000 },
     );
-    screen.debug(priceCard);
 
     expect(
       within(priceCard).queryByText(/district-wide/),
     ).not.toBeInTheDocument();
     expect(within(priceCard).getByText(/Mansfield/)).toBeInTheDocument();
+  });
 
-    expect(within(priceCard).getByText);
+  it("shows we couldn't find that postcode when an invalid postcode is entered", async () => {
+    const { postcode } = setScenario("invalidPostcode");
+
+    const cardHeaders = [
+      "House prices",
+      "Getting around",
+      "Commuting",
+      "Schools",
+      "Nearby amenities",
+      "Crime",
+    ];
+
+    renderResults(postcode);
+
+    const notFound = await screen.findByRole(
+      "region",
+      { name: /couldn't find that postcode/ },
+      { timeout: 3000 },
+    );
+
+    cardHeaders.forEach((header) => {
+      expect(within(notFound).queryByText(header)).not.toBeInTheDocument();
+    });
   });
 });

@@ -25,6 +25,8 @@ import AmenitiesCard from "../components/results/AmenitiesCard";
 import CrimeCard from "../components/results/CrimeCard";
 import ResultsBottomBar from "../components/results/ResultsBottomBar";
 import SearchBar from "../components/SearchBar";
+import LoadingScreen from "../components/loading/LoadingScreen";
+import { buildLoadingSteps } from "../constants/loadingSteps";
 import {
   areaToUseOnHousePriceCard,
   areaToUseAsHeader,
@@ -106,21 +108,61 @@ export default function Results({ criteria, setCriteria }) {
         const landRegistryCovered =
           !landRegistryUncoveredCountries.includes(country);
 
-        // Each source settles independently so one failure only affects its own card.
-        const [crimeResult, landRegistryResult] = await Promise.allSettled([
-          findUnpublishedForce(postcodeData.result).then((force) =>
+        setCommuteData({
+          cities: findNearestCities(latitude, longitude, 3),
+          airport: findNearestAirport(latitude, longitude),
+        });
+
+        // Each source settles independently so one failure only affects its
+        // own card, and its state is set as soon as it settles so the loading
+        // screen can tick its step.
+        const crime = findUnpublishedForce(postcodeData.result)
+          .then((force) =>
             force
               ? { unpublishedBy: force.name }
               : getCrimeMonths(latitude, longitude),
-          ),
+          )
+          .then(
+            ({ months, unpublishedMonth, unpublishedBy }) => {
+              if (unpublishedBy) {
+                setCrimeUnpublishedBy(unpublishedBy);
+              } else {
+                setCrimeMonths(months);
+                setCrimeUnpublishedMonth(unpublishedMonth);
+              }
+            },
+            (err) => {
+              console.error("Crime API error: ", err);
+              setCrimeFailed(true);
+            },
+          );
+
+        const prices = (
           landRegistryCovered
             ? getLandRegistryData(
                 formatPostcode(postcode),
                 postcodeData?.result?.admin_district.toUpperCase(),
                 years,
               )
-            : Promise.resolve(null),
-        ]);
+            : Promise.resolve(null)
+        ).then(
+          (landRegistryData) => {
+            setPriceData(landRegistryData?.data ?? []);
+            setLandRegistryLocality(landRegistryData?.locality);
+            setLandRegistryDistrict(landRegistryData?.district);
+            setLandRegistryStreetName(landRegistryData?.streetName);
+            setAreaUsed(landRegistryData?.areaUsed);
+            setPriceAreaName(landRegistryData?.areaName);
+            setPriceBelowThreshold(Boolean(landRegistryData?.belowThreshold));
+          },
+          (err) => {
+            console.error("Land Registry error: ", err);
+            setLandRegistryFailed(true);
+          },
+        );
+
+        // Neither rejects: each handles its own failure above.
+        await Promise.all([crime, prices]);
 
         try {
           const overpassJson = await OverpassAPI(latitude, longitude);
@@ -130,37 +172,6 @@ export default function Results({ criteria, setCriteria }) {
           console.error("Overpass API error: ", err);
           setOverpassApiFailed(true);
         }
-
-        if (landRegistryResult.status === "fulfilled") {
-          const landRegistryData = landRegistryResult.value;
-          setPriceData(landRegistryData?.data ?? []);
-          setLandRegistryLocality(landRegistryData?.locality);
-          setLandRegistryDistrict(landRegistryData?.district);
-          setLandRegistryStreetName(landRegistryData?.streetName);
-          setAreaUsed(landRegistryData?.areaUsed);
-          setPriceAreaName(landRegistryData?.areaName);
-          setPriceBelowThreshold(Boolean(landRegistryData?.belowThreshold));
-        } else {
-          console.error("Land Registry error: ", landRegistryResult.reason);
-          setLandRegistryFailed(true);
-        }
-
-        if (crimeResult.status === "fulfilled") {
-          const { months, unpublishedMonth, unpublishedBy } = crimeResult.value;
-          if (unpublishedBy) {
-            setCrimeUnpublishedBy(unpublishedBy);
-          } else {
-            setCrimeMonths(months);
-            setCrimeUnpublishedMonth(unpublishedMonth);
-          }
-        } else {
-          console.error("Crime API error: ", crimeResult.reason);
-          setCrimeFailed(true);
-        }
-        setCommuteData({
-          cities: findNearestCities(latitude, longitude, 3),
-          airport: findNearestAirport(latitude, longitude),
-        });
       } catch (err) {
         console.error("fetchAll error: ", err);
         if (err.notFound) setNotFound(true);
@@ -255,12 +266,28 @@ export default function Results({ criteria, setCriteria }) {
     postcodeIOCounty,
   );
 
+  // Each step of the loading screen: pending until its call settles, then
+  // done or failed. Too few crime months loaded counts as failed, as on the
+  // card.
+  const loadingSteps = buildLoadingSteps({
+    postcode: locationData ? "done" : "pending",
+    prices: landRegistryFailed ? "failed" : priceData ? "done" : "pending",
+    crime:
+      crimeFailed || (crimeMonths && !crimeSummary)
+        ? "failed"
+        : crimeMonths || crimeUnpublishedBy
+          ? "done"
+          : "pending",
+    amenities: overpassApiFailed
+      ? "failed"
+      : overpassData
+        ? "done"
+        : "pending",
+  });
+
   const isLoading =
-    !locationData ||
-    (!crimeMonths && !crimeFailed && !crimeUnpublishedBy) ||
-    (!priceData && !landRegistryFailed) ||
     !commuteData ||
-    (!overpassData && !overpassApiFailed);
+    loadingSteps.some(({ status }) => status === "running");
 
   useEffect(() => {
     if (priceData) {
@@ -276,7 +303,15 @@ export default function Results({ criteria, setCriteria }) {
   }, [priceData]);
 
   return (
-    <main className={`${styles.main} ${styles.page}`}>
+    // The loading screen spans the full width, so it skips .main's max
+    // width and padding.
+    <main
+      className={
+        isLoading && !notFound && !error
+          ? styles.page
+          : `${styles.main} ${styles.page}`
+      }
+    >
       {notFound ? (
         <section className={styles.notFound} aria-labelledby="not-found-title">
           <h1 id="not-found-title" className={styles.notFoundTitle}>
@@ -296,10 +331,7 @@ export default function Results({ criteria, setCriteria }) {
           {error}
         </p>
       ) : isLoading ? (
-        <div className={styles.loadingContainer} role="status">
-          <div className={styles.spinner} aria-hidden="true"></div>
-          <p className={styles.loadingText}>Scoring your postcode...</p>
-        </div>
+        <LoadingScreen postcode={formatPostcode(postcode)} steps={loadingSteps} />
       ) : (
         <>
           {isMobile ? (

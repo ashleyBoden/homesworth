@@ -14,10 +14,11 @@ export default function Nav() {
           Homesworth
         </Link>
 
-        <ul className={styles.navList}>
+        {/* The loading screen hides these on mobile (data-nav-links). */}
+        <ul className={styles.navList} data-nav-links>
           {pathname === "/results" && (
             // Mobile has a back arrow beside the postcode instead.
-            <li className={styles.desktopOnly}>
+            <li className={styles.desktopOnly} data-nav-new-search>
               <Link to="/" className={styles.navLink}>New search</Link>
             </li>
           )}
