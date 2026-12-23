@@ -25,6 +25,7 @@ Tests live next to the code they test, named `*.test.jsx` (or `.test.js`), anywh
 | `src/mocks/fixtures/` | The saved responses the handlers return |
 | `src/mocks/scenarios.js` | Named scenarios and `setScenario()` |
 | `src/pages/Results.test.jsx` | The example test |
+| `src/components/results/AmenitiesCard.test.jsx` | The amenities rows and tiles, and the 5 km search for types with too few places within 1 km |
 | `src/pages/ResultsLoading.test.jsx` | The loading screen's steps follow the API calls; a failed API still finishes loading |
 
 The setup file also:
