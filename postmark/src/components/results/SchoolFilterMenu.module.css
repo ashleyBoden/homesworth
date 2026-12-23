@@ -1,0 +1,131 @@
+/* Values from docs/design/specialschool (Schools card). */
+
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* A 44px touch target around the smaller pill. */
+.button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  border-radius: var(--radius-pill);
+}
+
+.button:focus-visible {
+  outline: none;
+}
+
+.button:focus-visible .pill {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--level-track);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.button:hover .pill {
+  border-color: var(--lilac-200);
+}
+
+/* Tinted when it isn't the default, so the filter is easy to spot. */
+.pill.changed {
+  border-color: var(--lilac-300);
+  background: #F5EDFF;
+  color: #6B21A8;
+}
+
+.chevron {
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  z-index: 4;
+  top: 100%;
+  right: 0;
+  width: 260px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--level-track),
+    0 18px 40px -12px rgba(42, 27, 36, 0.32);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.item:hover,
+.item:focus-visible {
+  background: var(--tile);
+}
+
+.item:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.item[aria-checked="true"] {
+  background: #FBF5FF;
+}
+
+.itemLabel {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.itemHint {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-subtle);
+}
+
+.tick {
+  flex-shrink: 0;
+  color: var(--accent);
+  opacity: 0;
+}
+
+.item[aria-checked="true"] .tick {
+  opacity: 1;
+}
