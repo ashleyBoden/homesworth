@@ -100,6 +100,8 @@
    the next closest places. `section` outranks the shared card's padding. */
 section.compactCard {
   padding: 18px 18px 6px;
+  /* No flash of colour on tap; inherited by the buttons inside. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .items {
@@ -177,9 +179,6 @@ section.compactCard {
 
 .more {
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .morePlace {
@@ -189,6 +188,14 @@ section.compactCard {
   font-size: 14px;
   line-height: 1.35;
   color: var(--text-muted);
+}
+
+/* A faint line between places, so it's clear which distance goes with which
+   name when names wrap. */
+.morePlace + .morePlace {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(110, 87, 99, 0.14);
 }
 
 .moreName {

@@ -48,7 +48,7 @@ The slider is replaced everywhere by a **tap-to-set level bar**: five segments (
 - **House prices**: median, vs UK median + most common type side by side; trend chart (see below); three stats in equal columns aligned left / centre / right; **Recent sales** collapsed by default.
 - **Getting around, Schools**: compact rows (label + name left, distance right, aligned to the last line of the name). Names: two lines max then ellipsis, line-height 1.3.
 - **Schools shows only the closest place on mobile** (desktop keeps closest + second closest).
-- **Amenities**: one row per type (type, closest place, distance, chevron). Tapping a row opens it to show up to three more places, then the count ("5 supermarkets within 1 km"). One row open at a time; no chevron or button when there's nothing more to show. Long names wrap in full.
+- **Amenities**: one row per type (type, closest place, distance, chevron). Tapping a row opens it to show up to three more places with a faint line between them, then the count ("5 supermarkets within 1 km"). One row open at a time; no chevron or button when there's nothing more to show. Long names wrap in full.
 - **Amenities further out**: a type with none within 1 km is searched for up to 5 km (on desktop, a type with fewer than two). The row says "Searching further out…", then shows the place, "None within 5 km", or "Couldn't load gyms" with **Try again**.
 - Schools tabs keep the sliding highlight.
 - **Bottom bar**: "Adjust weightings ⌃" + a gradient pill showing the live score. The adjust panel uses level bars; the score (ring, number and pill) animates as levels change.
