@@ -4,6 +4,7 @@ import styles from "./Results.module.css";
 import { useEffect, useMemo, useState } from "react";
 import useMediaQuery, { MOBILE_QUERY } from "../hooks/useMediaQuery";
 import useSchoolFilter from "../hooks/useSchoolFilter";
+import useWiderAmenities from "../hooks/useWiderAmenities";
 import { calculateScores } from "../utils/scoring";
 import { OverpassAPI, OverpassNearbyAPI } from "../api/OverpassAPI";
 import { findNearestAirport, findNearestCities } from "../utils/distance";
@@ -185,9 +186,19 @@ export default function Results({ criteria, setCriteria }) {
     fetchAll();
   }, [postcode]);
 
-  // When there are fewer than two of a place type within 1 km, search up to
-  // 5 km for the nearest ones. The page doesn't wait for this: the affected
-  // cards show the 1 km results meanwhile and update when it arrives.
+  // Supermarkets and gyms have their own 5 km search. Desktop shows the two
+  // closest, so it searches further out for the second one too; a mobile row
+  // only needs one.
+  const widerAmenities = useWiderAmenities({
+    overpass: overpassApiFailed ? null : overpassData,
+    latitude: locationData?.result?.latitude,
+    longitude: locationData?.result?.longitude,
+    minPlaces: isMobile ? 1 : 2,
+  });
+
+  // When there are fewer than two schools of a type within 1 km, search up to
+  // 5 km for the nearest ones. The page doesn't wait for this: the Schools
+  // card shows the 1 km results meanwhile and updates when it arrives.
   const needsWidening = overpassData?.needsWidening;
   const wideningNeeded =
     !overpassApiFailed &&
@@ -401,7 +412,7 @@ export default function Results({ criteria, setCriteria }) {
               compact={isMobile}
               className={styles.span6}
               overpass={overpassData}
-              nearby={nearby}
+              wider={widerAmenities}
               failed={overpassApiFailed}
             />
             <CrimeCard

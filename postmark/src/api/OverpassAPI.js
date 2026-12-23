@@ -20,9 +20,9 @@ const SCHOOL_TYPE_IDS = CATEGORIES.find((c) => c.id === "schools").types.map(
   (t) => t.id,
 );
 
-// The cards show the closest and second closest, so a list with fewer than
-// this many places within 1 km is searched again more widely.
-const PLACES_SHOWN = 2;
+// The Schools card shows the closest and second closest, so an age type with
+// fewer than this many schools within 1 km is searched again more widely.
+const SCHOOLS_SHOWN = 2;
 
 // The wider search runs in the background, so a slow server is given up on
 // sooner than for the main search.
@@ -136,15 +136,13 @@ export async function OverpassAPI(latitude, longitude) {
     (el) => ({ name: el.tags.name ?? "" }),
   );
 
-  // Which categories need the wider search for their nearest places. Only
-  // places with a name can be shown, so only those count here. Schools count
-  // mainstream ones only: special schools have their own wider search
-  // (`fetchSpecialSchools`). Skipped in development, where the data is a
-  // fixed sample.
-  const fewNamed = (list) => list.filter(isNamed).length < PLACES_SHOWN;
+  // Whether schools need the wider search for the nearest ones. Only places
+  // with a name can be shown, so only those count here, and only mainstream
+  // ones: special schools have their own wider search (`fetchSpecialSchools`).
+  // Skipped in development, where the data is a fixed sample. Supermarkets
+  // and gyms are widened separately (useWiderAmenities).
+  const fewNamed = (list) => list.filter(isNamed).length < SCHOOLS_SHOWN;
   const needsWidening = {
-    supermarkets: !inDev && fewNamed(supermarketData),
-    gyms: !inDev && fewNamed(gymData),
     schools:
       !inDev &&
       SCHOOL_TYPE_IDS.some((type) =>

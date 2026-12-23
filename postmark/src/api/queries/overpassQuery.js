@@ -39,8 +39,8 @@ const NEARBY_FILTERS = {
 };
 
 // A wider search for only the categories in `needs` ({ supermarkets, gyms,
-// schools } → boolean), used to find the nearest places when there are
-// fewer than two within 1 km.
+// schools } → boolean), used to find the nearest places when there are too few
+// within 1 km. Always one query, however many categories it covers.
 export function nearbyQuery(latitude, longitude, needs, radiusMetres) {
   const statements = Object.keys(NEARBY_FILTERS)
     .filter((category) => needs[category])
