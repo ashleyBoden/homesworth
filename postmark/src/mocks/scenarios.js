@@ -7,7 +7,7 @@
 // The extra handlers are removed after each test (see src/test/setup.js).
 import { http, HttpResponse } from "msw";
 import { server } from "./server";
-import { handlers, LAND_REGISTRY, POLICE_UK } from "./handlers";
+import { LAND_REGISTRY, POLICE_UK } from "./handlers";
 
 export const scenarios = {
   // Glen Parva, Leicester: normal data from every API.
