@@ -1,7 +1,11 @@
 import { useId, useRef, useState } from "react";
 import { CATEGORIES } from "../../constants/criteria";
 import useSpecialSchools from "../../hooks/useSpecialSchools";
-import { convertKmToMetres, findNearestPlaces } from "../../utils/distance";
+import {
+  convertKmToMetres,
+  findNearestPlaces,
+  shortDistance,
+} from "../../utils/distance";
 import { NEARBY_RADIUS_KM, nearbyPlaces } from "../../utils/nearby";
 import { isSchoolInList } from "../../utils/schoolTypes";
 import PlaceRow from "./PlaceRow";
@@ -69,10 +73,10 @@ export default function SchoolsCard({
   const type = SCHOOL_TYPES[tab].id;
   const both = filter === "both";
   const slots = both || compact ? 1 : SLOTS.length;
-  const distance = (school) => {
-    const text = convertKmToMetres(school.distance, true);
-    return compact ? text.replace(/ metres$/, " m") : text;
-  };
+  const distance = (school) =>
+    compact
+      ? shortDistance(school.distance)
+      : convertKmToMetres(school.distance, true);
 
   // Mainstream: as before, without special schools. A school whose type
   // couldn't be worked out counts towards every type, as in scoring.
@@ -125,7 +129,7 @@ export default function SchoolsCard({
         : mainstreamSearching);
 
   const retry = (
-    <button type="button" className={styles.retry} onClick={special.retry}>
+    <button type="button" className={card.retry} onClick={special.retry}>
       Try again
     </button>
   );

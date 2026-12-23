@@ -128,30 +128,6 @@
   color: var(--text-subtle);
 }
 
-.retry {
-  flex-shrink: 0;
-  align-self: flex-start;
-  min-height: 44px;
-  margin-top: 8px;
-  padding: 0 16px;
-  border: 1px solid var(--lilac-300);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: #6B21A8;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.retry:hover {
-  background: #F5EDFF;
-}
-
-/* In a mobile row it sits on the right, in place of the distance. */
-li > .retry {
-  align-self: center;
-  margin-top: 0;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
