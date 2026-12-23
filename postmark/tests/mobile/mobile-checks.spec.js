@@ -173,7 +173,8 @@ test.describe("results – layout", () => {
       const more = await amenities.getByRole("listitem").count();
       expect(more).toBeGreaterThanOrEqual(1);
       expect(more).toBeLessThanOrEqual(3);
-      await expect(amenities.getByText(/within 1 km$/)).toBeVisible();
+      // Only the open row's count shows; the other one is hidden.
+      await expect(amenities.getByText(/within 1 km$/).filter({ visible: true })).toHaveCount(1);
     }
 
     await checkPage(page, testInfo, "results-expanded");
