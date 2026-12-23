@@ -1,5 +1,5 @@
 import { CATEGORIES } from "../constants/criteria";
-import { isSchoolOfType } from "./schoolTypes";
+import { isSchoolInList } from "./schoolTypes";
 
 const clamp10 = (n) => Math.min(10, Math.max(0, n));
 
@@ -79,17 +79,37 @@ function amenitiesScore(overpass, types) {
   );
 }
 
-// Schools whose type couldn't be worked out count towards every type.
-function schoolsScore(overpass, types) {
-  if (!overpass) return null;
-  const schools = overpass.schoolData ?? [];
+// One list of schools ("mainstream" or "special"), averaged over the chosen
+// age types. Mainstream schools whose type couldn't be worked out count
+// towards every type; special schools use their ages (specialSchoolTypes).
+function schoolListScore(schools, types, list) {
   return average(
     enabledTypes(types).map((id) =>
       proximityScore(
-        schools.filter((s) => isSchoolOfType(s, id)),
+        schools.filter((s) => isSchoolInList(s, list, id)),
         SCHOOL_CAP,
       ),
     ),
+  );
+}
+
+// Follows the Schools card's filter. Both averages the mainstream and special
+// scores. Like the other places, only schools within 1 km are scored, so the
+// wider special schools search never changes it.
+function schoolsScore(overpass, types, filter = "mainstream") {
+  if (!overpass) return null;
+  const schools = overpass.schoolData ?? [];
+  if (filter === "both") {
+    return average(
+      ["mainstream", "special"]
+        .map((list) => schoolListScore(schools, types, list))
+        .filter((score) => score != null),
+    );
+  }
+  return schoolListScore(
+    schools,
+    types,
+    filter === "special" ? "special" : "mainstream",
   );
 }
 
@@ -99,8 +119,14 @@ function schoolsScore(overpass, types) {
 // Off, every category counts equally. `categories[].weight` is the weight
 // actually used.
 export function calculateScores(data, criteria) {
-  const { currentPrice, priceChange, total, nearestCityDistance, overpass } =
-    data;
+  const {
+    currentPrice,
+    priceChange,
+    total,
+    nearestCityDistance,
+    overpass,
+    schoolFilter,
+  } = data;
   const { weights, types } = criteria;
 
   const scoresById = {
@@ -108,7 +134,7 @@ export function calculateScores(data, criteria) {
     commute: commuteScore(nearestCityDistance),
     transport: transportScore(overpass),
     amenities: amenitiesScore(overpass, types.amenities),
-    schools: schoolsScore(overpass, types.schools),
+    schools: schoolsScore(overpass, types.schools, schoolFilter),
     crime: crimeScore(total),
   };
 
