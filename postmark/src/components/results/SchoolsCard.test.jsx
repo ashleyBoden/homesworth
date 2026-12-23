@@ -173,6 +173,48 @@ describe("Schools filter", () => {
     expect(tiles.queryByText("Second closest")).not.toBeInTheDocument();
   });
 
+  it("doesn't say it's searching further out during the first 5 km search", async () => {
+    // Hold the page's own 5 km search, which the 5 km step reuses.
+    const gate = deferred();
+    server.use(
+      ...OVERPASS_SERVERS.map((url) =>
+        http.post(url, async ({ request }) => {
+          const query = await overpassQueryOf(request.clone());
+          if (!isSpecialSchoolsQuery(query) && query.includes("around:5000")) {
+            await gate.promise;
+          }
+        }),
+      ),
+    );
+    localStorage.setItem(SCHOOL_FILTER_KEY, "special");
+    const user = userEvent.setup();
+    const card = await showResults();
+
+    // No secondary-age special school within 1 km.
+    await user.click(within(card).getByRole("tab", { name: "Secondary" }));
+    expect(
+      within(panel(card)).getByText("Searching up to 5 km…"),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText(/further out/)).not.toBeInTheDocument();
+    expect(
+      within(card).getByText("Searching up to 5 km for special schools"),
+    ).toBeInTheDocument();
+
+    await chooseFilter(user, card, "Both");
+    expect(
+      within(panel(card)).getByText("Searching up to 5 km…"),
+    ).toBeInTheDocument();
+    expect(within(card).queryByText(/further out/)).not.toBeInTheDocument();
+
+    gate.release();
+    // Both shows the closest one: Willow Tree (2 km) rather than Brookside.
+    expect(
+      await within(card).findByText("Willow Tree School"),
+    ).toBeInTheDocument();
+    // Found within 5 km, so no wider search was sent.
+    expect(specialSearches).toEqual([]);
+  });
+
   it("searches 50 km out only for a tab with no special school within 5 km, once", async () => {
     const user = userEvent.setup();
     const gate = deferred();

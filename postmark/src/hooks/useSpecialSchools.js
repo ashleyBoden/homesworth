@@ -20,11 +20,13 @@ const BASE_RADIUS_KM = 1;
 //   1 km the 5 km step runs too, as the next closest could be anywhere in it.
 //
 // Fetched results are kept per radius for the postcode, so changing tab or
-// filter never repeats a request. Returns { status, places, radiusKm, retry }:
-// status is "idle", "searching", "done" or "failed"; radiusKm is how far has
-// been searched without finding any (searching, or none within 200 km) or
-// how far the places come from (done). While searching, `places` holds any
-// found within 1 km already.
+// filter never repeats a request. Returns
+// { status, places, radiusKm, searchingKm, retry }: status is "idle",
+// "searching", "done" or "failed"; radiusKm is how far has been searched
+// without finding any (searching, or none within 200 km) or how far the
+// places come from (done). While searching, `searchingKm` is the step being
+// searched (5 is the first search; 50 and 200 are the wider search) and
+// `places` holds any found within 1 km already.
 export default function useSpecialSchools({
   latitude,
   longitude,
@@ -97,11 +99,20 @@ export default function useSpecialSchools({
     });
   }, [failedKm]);
 
-  if (!active) return { status: "idle", places: [], radiusKm: null, retry };
+  if (!active) {
+    return {
+      status: "idle",
+      places: [],
+      radiusKm: null,
+      searchingKm: null,
+      retry,
+    };
+  }
   return {
     status: ladder.status,
     places: ladder.places,
     radiusKm: ladder.radiusKm,
+    searchingKm: ladder.searchingKm ?? null,
     retry,
   };
 }
@@ -129,6 +140,7 @@ function climb({ schools, nearby, byRadius, type, slots }) {
         status: "searching",
         places: findNearestPlaces(within1km, slots),
         radiusKm: searchedKm,
+        searchingKm: radiusKm,
         fetchKm: step.fetch ? radiusKm : null,
       };
     }

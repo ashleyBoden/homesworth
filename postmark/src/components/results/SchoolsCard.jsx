@@ -94,13 +94,22 @@ export default function SchoolsCard({
     slots,
   });
 
+  // "Searching further out…" is only for the wider search (50 and 200 km),
+  // which runs when there's no special school within 5 km. The first search,
+  // up to 5 km, reads like the mainstream one.
+  const widerSearch =
+    special.status === "searching" && special.searchingKm > NEARBY_RADIUS_KM;
+  const specialSearching = widerSearch ? SEARCHING_FURTHER : SEARCHING;
+
   // Read out when the special schools search changes; the chosen filter is
   // read out with the menu button's name as focus returns to it.
   const announcement =
     filter === "mainstream" || failed
       ? ""
       : special.status === "searching"
-        ? "Searching further out for special schools"
+        ? widerSearch
+          ? "Searching further out for special schools"
+          : `Searching up to ${NEARBY_RADIUS_KM} km for special schools`
         : special.status === "failed"
           ? SPECIAL_FAILED
           : special.status === "done" && !special.places.length
@@ -143,6 +152,8 @@ export default function SchoolsCard({
     // goes on for more; otherwise one of these messages fills the panel.
     if (special.places.length) {
       message = null;
+    } else if (special.status === "searching" && !widerSearch) {
+      message = <p className={card.unavailable}>{SEARCHING}</p>;
     } else if (special.status === "searching") {
       message = (
         <div className={styles.notice}>
@@ -182,7 +193,7 @@ export default function SchoolsCard({
       closestSpecial
         ? school("Closest special school", closestSpecial)
         : special.status === "searching"
-          ? { label: "Closest special school", name: SEARCHING_FURTHER }
+          ? { label: "Closest special school", name: specialSearching }
           : special.status === "failed"
             ? {
                 label: "Closest special school",
