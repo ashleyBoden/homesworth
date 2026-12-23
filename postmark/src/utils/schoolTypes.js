@@ -46,3 +46,49 @@ export function schoolTypes(tags = {}) {
 export function isSchoolOfType(school, type) {
   return !school.types?.length || school.types.includes(type);
 }
+
+// Special schools (for special educational needs) are tagged
+// `school:type=special` in OpenStreetMap, usually as part of a list such as
+// "academy;special" or "community;special".
+export function isSpecialSchool(tags = {}) {
+  return (tags["school:type"] ?? "")
+    .toLowerCase()
+    .split(";")
+    .some((value) => value.trim() === "special");
+}
+
+// An age tag as a number, or null when it's missing or isn't a number.
+export function parseAge(value) {
+  const age = Number.parseFloat(value);
+  return Number.isFinite(age) ? age : null;
+}
+
+// Which age tabs a special school appears under. Special schools often span
+// several phases, so one school can be in more than one tab:
+// - Nursery: takes children aged 3 or under.
+// - Primary: its age range overlaps 5–10.
+// - Secondary: its age range overlaps 11–16, but a school that ends at 11
+//   isn't secondary.
+// Without both ages it falls back to the tags and name (`schoolTypes`); if
+// that can't tell either, it shows under Primary and Secondary.
+export function specialSchoolTypes(school) {
+  const { minAge, maxAge } = school;
+  if (minAge != null && maxAge != null) {
+    const types = [];
+    if (minAge <= 3) types.push("nursery");
+    if (minAge <= 10 && maxAge >= 5) types.push("primary");
+    if (minAge <= 16 && maxAge > 11) types.push("secondary");
+    return types;
+  }
+  return school.types?.length ? school.types : ["primary", "secondary"];
+}
+
+// Whether a school is shown under the age tab `type` for the "mainstream"
+// or "special" list. Mainstream leaves special schools out, and counts a
+// school whose type couldn't be worked out towards every type.
+export function isSchoolInList(school, list, type) {
+  if (list === "special") {
+    return Boolean(school.special) && specialSchoolTypes(school).includes(type);
+  }
+  return !school.special && isSchoolOfType(school, type);
+}
