@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ENGLAND_WALES_MONTHLY_CRIME_AVERAGE } from "../../constants/crimeAverage";
+import { BUILT_UP_MONTHLY_CRIME_AVERAGE } from "../../constants/crimeAverage";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
 import { formatCategory, formatMonthShort } from "../../utils/formatting";
 import card from "./ResultCard.module.css";
@@ -95,7 +95,7 @@ export default function CrimeCard({
               <div
                 className={styles.chart}
                 role="img"
-                aria-label={`Monthly crime in this area, sampled quarterly from ${formatMonthShort(first)} to ${formatMonthShort(last)}, compared with the England and Wales average of ${ENGLAND_WALES_MONTHLY_CRIME_AVERAGE} a month. Excludes anti-social behaviour.`}
+                aria-label={`Monthly crime in this area, sampled quarterly from ${formatMonthShort(first)} to ${formatMonthShort(last)}, compared with the built-up area average (England and Wales) of ${BUILT_UP_MONTHLY_CRIME_AVERAGE} a month. Excludes anti-social behaviour.`}
               >
                 <ResponsiveContainer width="100%" height={150}>
                   <LineChart
@@ -122,7 +122,7 @@ export default function CrimeCard({
                       }}
                     />
                     <ReferenceLine
-                      y={ENGLAND_WALES_MONTHLY_CRIME_AVERAGE}
+                      y={BUILT_UP_MONTHLY_CRIME_AVERAGE}
                       stroke="#6E5763"
                       strokeWidth={2}
                       strokeDasharray="6 6"
@@ -154,7 +154,7 @@ export default function CrimeCard({
                 </span>
                 <span className={card.legendItem}>
                   <span aria-hidden="true" className={styles.keyDashed} />
-                  England &amp; Wales average
+                  Built-up area average (England &amp; Wales)
                 </span>
               </div>
               <p className={styles.note}>
